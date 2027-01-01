@@ -12,12 +12,12 @@ async function testDesktop() {
     const executablePath = process.env.BATYA_EXECUTABLE
     app = await _electron.launch({
       executablePath,
-      args: ['--user-data-dir=' + profile, ...(executablePath ? [] : ['.'])],
+      args: ['--use-fake-device-for-media-stream', '--user-data-dir=' + profile, ...(executablePath ? [] : ['.'])],
       env: { ...process.env, OPENAI_API_KEY: key }
     })
     // Stub in the main process before interacting with the page. Never use a real key.
-    await app.evaluate(() => {
-      global.fetch = async (_, { body, signal }) => {
+    await app.evaluate(({ net }) => {
+      net.fetch = async (_, { body, signal }) => {
         const { input, instructions } = JSON.parse(body)
         const last = input.at(-1).content
         if (last === 'Останови') return new Promise((_, reject) => {
@@ -51,6 +51,7 @@ async function testDesktop() {
     await page.setInputFiles('#file', 'build/icon.png')
     await page.waitForSelector('#preview img')
     await page.fill('#question', 'Сложение дробей')
+    await require('./scanner.cjs')(page, app)
     await page.click('#send')
     await page.waitForSelector('.assistant strong')
     assert.equal(await page.locator('.assistant div img').count(), 0)

@@ -28,16 +28,36 @@ test('only text and inline JPEG images from the user are accepted', () => {
     .input[0].content[0].type, 'input_image')
 })
 
-test('returns only text from response messages', async t => {
-  t.mock.method(global, 'fetch', async () => Response.json({
+test('uses the supplied network client and returns only text from response messages', async t => {
+  const fetch = t.mock.fn(async () => Response.json({
     output: [{ type: 'reasoning' }, { type: 'message', content: [{ text: 'Шаг 1' }, { text: 'Шаг 2' }] }]
   }))
-  assert.deepEqual(await ask(task, 'fake', new AbortController().signal), { text: 'Шаг 1\nШаг 2' })
+  assert.deepEqual(await ask(task, 'fake', new AbortController().signal, { fetch }), { text: 'Шаг 1\nШаг 2' })
+  assert.equal(fetch.mock.callCount(), 1)
+  const [url, options] = fetch.mock.calls[0].arguments
+  assert.equal(url, 'https://api.openai.com/v1/responses')
+  assert.equal(options.headers.Authorization, 'Bearer fake')
+  assert.equal(options.credentials, 'omit')
+  assert.equal(options.redirect, 'error')
+  assert.equal(JSON.parse(options.body).store, false)
 })
 
-test('never returns raw API errors or credentials', async t => {
-  t.mock.method(global, 'fetch', async () => new Response('secret', { status: 401 }))
-  const result = await ask(task, 'secret', new AbortController().signal)
+test('never returns raw API errors or credentials', async () => {
+  const net = { fetch: async () => new Response('secret', { status: 401 }) }
+  const result = await ask(task, 'secret', new AbortController().signal, net)
   assert.match(result.error, /ключ/)
   assert.doesNotMatch(result.error, /secret/)
+})
+
+test('distinguishes certificate, timeout and invalid response errors without leaking details', async () => {
+  for (const [fetch, expected] of [
+    [async () => { throw Error('net::ERR_CERT_AUTHORITY_INVALID secret') }, /сертификат/],
+    [async () => { throw new DOMException('secret', 'TimeoutError') }, /время ожидания/],
+    [async () => new Response('<html>secret'), /формат ответа/],
+    [async () => Response.json({ error: 'secret' }), /формат ответа/]
+  ]) {
+    const { error } = await ask(task, 'fake', new AbortController().signal, { fetch })
+    assert.match(error, expected)
+    assert.doesNotMatch(error, /secret/)
+  }
 })

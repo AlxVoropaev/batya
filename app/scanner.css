@@ -1,0 +1,108 @@
+#scan { color: var(--ink); margin-left: -5px; border-radius: 50% }
+#scan svg { width: 23px; height: 23px }
+#scanner { width: min(840px, 94vw); padding: 22px 24px; --stage: min(55vh, 500px) }
+#scanTitle { display: flex; align-items: center; gap: 12px; margin: 0 }
+#scanTitle svg { color: var(--warm); width: 34px; height: 34px; padding: 6px; background: var(--tint); border-radius: 10px }
+#scanHint { margin: 11px 0 16px }
+.scan-stage { height: var(--stage); position: relative; display: grid; place-items: center; background: #21211f; color: white; border-radius: 16px; overflow: hidden }
+.scan-stage > * { grid-area: 1 / 1 }
+#viewfinder, #result { width: 100%; height: var(--stage); object-fit: contain }
+#guide { position: absolute; inset: 7% 9%; border: 2px dashed #ffffffab; border-radius: 10px; box-shadow: 0 0 0 200px #0002 }
+#countdown { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; background: #111a; font-size: 44px; z-index: 1 }
+#scanMessage { display: grid; justify-items: center; gap: 17px; font-size: 16px; max-width: 430px; padding: 20px; text-align: center }
+#scanMessage svg { width: 46px; height: 46px; color: #ffba91 }
+#crop { position: relative; width: min(100% - 36px, (var(--stage) - 36px) * var(--ratio)); aspect-ratio: var(--ratio) }
+#original { display: block; width: 100% }
+#outline { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--button); fill: #ff824814 }
+#outline polygon { vector-effect: non-scaling-stroke; stroke-width: 2.5 }
+#crop button { position: absolute; width: 23px; height: 23px; translate: -50% -50%; border-radius: 50%; background: var(--button); border: 3px solid white; box-shadow: 0 1px 5px #0006; cursor: grab; touch-action: none }
+#crop button:active { cursor: grabbing }
+#crop button:focus-visible { outline: 3px solid white }
+.scan-tools { display: flex; align-items: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; font-size: 14px }
+.scan-tools button { padding: 10px 12px; gap: 6px }
+.scan-tools label { display: flex; align-items: center; gap: 9px; cursor: pointer; margin-right: auto }
+.scan-tools input { width: 17px; height: 17px; accent-color: var(--button) }
+.scan-tools .primary { padding-inline: 20px; margin-left: auto; background: #ca4e18 }
+#retake { margin-left: auto }
+#retake:not([hidden]) ~ .primary:not([hidden]) { margin-left: 0 }
+@media (max-width: 810px) {
+  .scan-tools { gap: 4px; font-size: 13px }
+  .scan-tools button { padding-inline: 8px }
+}
+
+/* Live desk setup. The white frame uses coordinates relative to the video,
+   so letterboxing and window resizing never change the area being scanned. */
+.scan-header { display: flex; align-items: center; gap: 18px; padding-right: 36px }
+#scanTitle { white-space: nowrap; flex: none }
+#scanModes { display: flex; background: var(--side); border: 1px solid var(--line); padding: 3px; border-radius: 12px; flex: none }
+#scanModes button { color: var(--secondary); font-size: 13px; padding: 6px 13px; border-radius: 9px }
+#scanModes button[aria-pressed=true] { color: var(--warm); background: var(--paper); box-shadow: 0 1px 5px #0001 }
+#scanner select { min-width: 0; max-width: 200px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 7px; border-radius: 10px; font: inherit; font-size: 13px }
+#cameras { margin-left: auto }
+#scanner:has(#scanModes:not([hidden])) { width: min(1050px, 96vw); --stage: min(100vh - 248px, 640px) }
+#scanner[data-stage=setup] #scanHint { display: none }
+#calibration { display: flex; align-items: center; gap: 9px; font-size: 13px; margin: 11px 0 }
+#calibrationNote { flex: 1; color: var(--secondary) }
+#lidAngle:not(:empty) { font-variant-numeric: tabular-nums; background: var(--side); padding: 5px 9px; border-radius: 9px }
+#calibration button { padding: 7px 12px; background: var(--tint); color: var(--warm) }
+#calibration button:hover { box-shadow: inset 0 0 0 1px var(--warm) }
+#calibration #saveSheet { background: #ca4e18; color: white }
+#calibration #saveSheet:disabled { opacity: .55 }
+#calibration #forgetSheet { background: transparent; color: var(--secondary) }
+#scanner[data-stage=desk]:has(#scanModes) { --stage: min(100vh - 280px, 640px) }
+#scanner[data-stage=desk] #calibration button, #scanner[data-stage=desk] #calibrationNote:not(.warning) { display: none }
+#calibrationNote.warning { color: var(--warm); font-weight: 650 }
+#scanner[data-stage=desk] #scanHint { margin-bottom: 0 }
+#scanner[data-stage=setup] .scan-tools { justify-content: space-between }
+#scanner[data-stage=desk] .scan-tools label { margin-left: 12px }
+#lens {
+  position: relative; overflow: hidden; aspect-ratio: var(--aspect);
+  width: min(100%, var(--stage) * var(--aspect)); container-type: size; background: #10100f;
+}
+#lens #viewfinder { width: 100%; height: 100%; object-fit: fill; display: block; transform-origin: 0 0 }
+#deskSetup, #deskMask { position: absolute; inset: 0; width: 100%; height: 100% }
+#deskMask { stroke: none; touch-action: none }
+#deskMask path { fill: #100e0cbc }
+#deskMask polygon { fill: transparent; stroke: white; stroke-width: 3; vector-effect: non-scaling-stroke; cursor: grab }
+#deskMask polygon:active { cursor: grabbing }
+#deskSteps {
+  position: absolute; top: 4cqh; left: 50%; translate: -50% 0; color: white;
+  display: grid; gap: 2cqh; justify-items: center; text-shadow: 0 1px 6px #0008;
+  pointer-events: none; white-space: nowrap;
+}
+#deskSteps strong { font-size: clamp(20px, 4.8cqh, 29px); letter-spacing: -.5px; margin-bottom: .6cqh }
+#deskSteps div { display: flex; align-items: center; gap: 16px; width: 100% }
+#deskSteps svg { width: 5.2cqh; height: 5.2cqh; opacity: .8 }
+#deskSteps p { color: white; margin: 0; font-size: clamp(12px, 2.45cqh, 16px); line-height: 1.34 }
+#deskSteps b { display: block; font-size: 1.08em; font-weight: 780 }
+#startDesk { color: #24211f; background: white; padding: 1.7cqh 22px; font-size: clamp(13px, 2.7cqh, 17px); font-weight: 750; margin-top: .8cqh; box-shadow: 0 2px 10px #0002; pointer-events: auto }
+#startDesk:hover { background: #ffecdf }
+#deskCorners button {
+  position: absolute; width: 18px; height: 18px; translate: -50% -50%; border-radius: 50%;
+  border: 2.5px solid white; box-shadow: 0 1px 6px #0006; background: var(--button); cursor: grab; touch-action: none;
+}
+#deskCorners button:active { cursor: grabbing }
+#deskZoom {
+  position: absolute; display: flex; align-items: center; gap: 4px; background: #191818a8;
+  backdrop-filter: blur(16px); color: white; left: 50%; translate: -50% 0; bottom: 5cqh;
+  padding: 3px 4px; border-radius: 12px; width: min(294px, 50%);
+}
+#deskZoom input { flex: 1; min-width: 0; accent-color: white; cursor: pointer }
+#deskZoom button { width: 37px; height: 34px; font-size: 20px; font-weight: 500 }
+#deskZoom button:hover { background: #ffffff20 }
+#deskZoom button:disabled { opacity: .45; cursor: default }
+#deskSetup.dragging #deskSteps, #deskSetup.dragging #deskZoom { visibility: hidden }
+#deskControls { display: none }
+#scanner[data-stage=setup] #deskControls { display: contents }
+#deskControls #deskZoom { position: static; translate: none; width: clamp(150px, 27vw, 260px); background: #454444 }
+#deskControls #startDesk { color: white; background: #ca4e18; margin: 0; padding: 10px 15px; font-size: 14px }
+@container (height < 415px) {
+  #deskSteps { gap: 1.4cqh; top: 2.5cqh }
+  #deskSteps strong { margin-bottom: 0 }
+  #deskZoom { bottom: 4cqh }
+}
+@container (height < 340px) or (width < 420px) {
+  #deskSteps div p { font-size: 0 }
+  #deskSteps b { font-size: 12px }
+  #deskSteps { gap: 1cqh }
+}

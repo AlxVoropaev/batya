@@ -28,16 +28,19 @@ function requestBody({ subject, messages }, model) {
   return { model, store: false, instructions: instructions + (subject ? '\nПредмет: ' + subject : ''), input }
 }
 
-async function ask(data, key, signal) {
+async function ask(data, key, signal, net) {
   let body
   try {
     body = requestBody(data, process.env.OPENAI_MODEL || 'gpt-4.1-mini')
   } catch {
     return { error: 'Проверь длину сообщения и размер фото.' }
   }
+  const timeout = AbortSignal.timeout(90000)
   try {
-    const response = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(90000)]),
+    // Use Chromium's certificate verification and proxy settings for the desktop app.
+    const response = await net.fetch('https://api.openai.com/v1/responses', {
+      method: 'POST', signal: AbortSignal.any([signal, timeout]),
+      credentials: 'omit', redirect: 'error',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify(body)
     })
@@ -45,12 +48,19 @@ async function ask(data, key, signal) {
     if (response.status === 429) return { error: 'Достигнут лимит OpenAI. Попробуй позже или проверь баланс.' }
     if (!response.ok) return { error: 'OpenAI не смог обработать запрос. Код ' + response.status + '.' }
     const result = await response.json()
-    const text = result.output.filter(item => item.type === 'message')
-      .flatMap(item => item.content).map(part => part.text || part.refusal).join('\n').trim()
+    if (!Array.isArray(result?.output)) return { error: 'Неожиданный формат ответа OpenAI.' }
+    const text = result.output.filter(item => item?.type === 'message')
+      .flatMap(item => item.content).map(part => part?.text || part?.refusal).join('\n').trim()
     if (text) return { text }
     return { error: 'Пришёл пустой ответ. Попробуй ещё раз.' }
-  } catch {
-    return { error: signal.aborted ? 'Ответ остановлен.' : 'Нет связи с OpenAI. Проверь интернет и попробуй ещё раз.' }
+  } catch (error) {
+    if (signal.aborted) return { error: 'Ответ остановлен.' }
+    if (timeout.aborted || error.name === 'TimeoutError' || error.message?.includes('ERR_TIMED_OUT')) {
+      return { error: 'Истекло время ожидания ответа OpenAI. Попробуй ещё раз.' }
+    }
+    if (error.message?.includes('ERR_CERT_')) return { error: 'Не удалось проверить сертификат соединения с OpenAI.' }
+    if (error instanceof SyntaxError) return { error: 'Неожиданный формат ответа OpenAI.' }
+    return { error: 'Нет связи с OpenAI. Проверь интернет и попробуй ещё раз.' }
   }
 }
 

@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('batya', {
   mac: process.platform === 'darwin',
+  watchLid: enabled => ipcRenderer.invoke('lid-watch', enabled),
+  onLid: callback => { ipcRenderer.on('lid-angle', (_, angle) => callback(angle)) },
   updates: () => ipcRenderer.invoke('updates'),
   checkUpdates: () => ipcRenderer.invoke('check-updates'),
   openRelease: () => ipcRenderer.invoke('open-release'),

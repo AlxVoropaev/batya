@@ -1,3 +1,5 @@
+import { setupScanner } from './scanner.mjs'
+
 const $ = selector => document.querySelector(selector)
 function element(tag, text, className) {
   const node = document.createElement(tag)
@@ -347,6 +349,10 @@ document.querySelectorAll('[data-start]').forEach(node => {
   }
 })
 $('#attach').onclick = () => $('#file').click()
+setupScanner(src => {
+  setPhoto(src)
+  question.focus()
+}, () => $('#file').click())
 $('#file').onchange = event => {
   attach(event.target.files[0])
   event.target.value = ''

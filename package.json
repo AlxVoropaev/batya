@@ -6,6 +6,9 @@
   "description": "Помощник с домашними заданиями",
   "main": "app/main.cjs",
   "scripts": {
+    "prestart": "node scripts/build-lid.cjs",
+    "prebuild:mac": "node scripts/build-lid.cjs",
+    "prebuild:mac:signed": "node scripts/build-lid.cjs",
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
     "test:ui": "node test/desktop.cjs",
@@ -27,7 +30,12 @@
     ],
     "artifactName": "Batya-${version}-${os}-${arch}.${ext}",
     "mac": {
+      "extraResources": [{ "from": "build/generated/lid-angle", "to": "lid-angle" }],
       "target": "zip",
+      "entitlements": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Камера нужна, чтобы сфотографировать страницу тетради и прикрепить её к вопросу."
+      },
       "category": "public.app-category.education"
     },
     "win": {

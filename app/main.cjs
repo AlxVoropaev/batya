@@ -1,11 +1,13 @@
-const { app, BrowserWindow, ipcMain, safeStorage, session, Menu, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, net, safeStorage, session, Menu, shell } = require('electron')
 const { pathToFileURL } = require('node:url')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const { ask } = require('./tutor.cjs')
 const { createUpdates } = require('./updates.cjs')
+const { watchLid, stopLid } = require('./lid.cjs')
 
 const page = path.join(__dirname, 'index.html')
+const pageUrl = pathToFileURL(page).href
 const keyFile = path.join(app.getPath('userData'), 'openai.bin')
 const envKey = process.env.OPENAI_API_KEY?.trim()
 let window, active
@@ -13,7 +15,7 @@ let window, active
 function handle(channel, callback) {
   ipcMain.handle(channel, (event, ...args) => {
     const frame = event.senderFrame
-    if (!frame || frame !== window?.webContents.mainFrame || frame.url !== pathToFileURL(page).href) {
+    if (!frame || frame !== window?.webContents.mainFrame || frame.url !== pageUrl) {
       throw Error('Forbidden')
     }
     return callback(...args)
@@ -26,6 +28,10 @@ async function status() {
 }
 
 handle('status', status)
+handle('lid-watch', enabled => {
+  stopLid()
+  if (enabled === true && window.isVisible()) watchLid(app, angle => window?.webContents.send('lid-angle', angle))
+})
 handle('set-key', async key => {
   if (envKey) return 'env'
   if (key === '') {
@@ -45,7 +51,7 @@ handle('ask', async data => {
   active = controller
   try {
     const key = envKey || (await safeStorage.decryptStringAsync(await fs.readFile(keyFile))).result
-    return await ask(data, key, controller.signal)
+    return await ask(data, key, controller.signal, net)
   } catch {
     return { error: 'Не удалось прочитать ключ. Укажи его заново в настройках.' }
   } finally {
@@ -65,8 +71,9 @@ function createWindow() {
   })
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
-  window.webContents.on('did-start-navigation', () => active?.abort())
-  window.on('closed', () => { active?.abort(); window = null })
+  window.webContents.on('did-start-navigation', () => { stopLid(); active?.abort() })
+  window.webContents.on('render-process-gone', stopLid)
+  window.on('closed', () => { stopLid(); active?.abort(); window = null })
   window.loadFile(page)
 }
 
@@ -79,8 +86,16 @@ app.whenReady().then(() => {
   handle('updates', () => updates.status())
   handle('check-updates', () => { updates.check() })
   handle('open-release', () => shell.openExternal('https://github.com/AlxVoropaev/batya/releases/latest'))
-  session.defaultSession.setPermissionRequestHandler((_contents, _permission, reply) => reply(false))
-  session.defaultSession.setPermissionCheckHandler(() => false)
+  function localMedia(contents, permission, details) {
+    return permission === 'media' && contents === window?.webContents &&
+      details.isMainFrame && details.requestingUrl === pageUrl
+  }
+  session.defaultSession.setPermissionRequestHandler((contents, permission, reply, details) => {
+    reply(localMedia(contents, permission, details) &&
+      details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'video')
+  })
+  session.defaultSession.setPermissionCheckHandler((contents, permission, _origin, details) =>
+    localMedia(contents, permission, details) && details.mediaType === 'video')
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
   createWindow()
   if (enabled) {

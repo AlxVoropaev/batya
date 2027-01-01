@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+*.log
+*.p12
+*.pfx
+*.pem
+*.key
+*.p8
+openai.bin

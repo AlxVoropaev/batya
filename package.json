@@ -1,0 +1,53 @@
+{
+  "name": "batya",
+  "productName": "Батя",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Помощник с домашними заданиями",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "test:ui": "node test/desktop.cjs",
+    "build:mac": "electron-builder --mac --publish never -c.mac.identity=-",
+    "build:win": "electron-builder --win --x64 --publish never",
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "build:mac:signed": "electron-builder --mac --publish never -c.forceCodeSigning=true -c.extraMetadata.macDeveloperId=yes"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "js-yaml": "4.3.3",
+    "playwright": "1.66.1"
+  },
+  "build": {
+    "appId": "app.batya.homework",
+    "files": [
+      "app/**/*"
+    ],
+    "artifactName": "Batya-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": "zip",
+      "category": "public.app-category.education"
+    },
+    "win": {
+      "target": "nsis",
+      "executableName": "Batya"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "AlxVoropaev",
+      "repo": "batya",
+      "releaseType": "release"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.1",
+    "electron-updater": "6.8.11"
+  },
+  "repository": "github:AlxVoropaev/batya"
+}

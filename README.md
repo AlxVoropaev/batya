@@ -86,10 +86,15 @@ node admin/test-ui.cjs
 node --test admin/test-screen-store.cjs
 npm test --prefix integrations/mojo
 npm run build:mac
+npm ci --prefix sync
+npm run build:admin
+node scripts/verify-release.cjs --admin-only
 npm run build:win
 ```
 
 Тест интерфейса открывает Electron в отдельном профиле и имитирует OpenAI. В `dist/` появятся отдельные DMG и ZIP для Mac с Intel (x64) и Apple Silicon (arm64), а также установщик для Windows x64. Для сборки Mac нужна macOS. [Выпуск релиза и обновления](docs/releases.md).
+
+Для родителя скачай **Batya-Admin** из [релиза](https://github.com/AlxVoropaev/batya/releases/latest). Локальная сборка создаёт два DMG в `dist/admin/`. [Установка и вход в админку](admin/README.md).
 
 Для разбора сохранённого HTML из [Mojo](docs/mojo.md) потребуется Python 3. Табличный формат TSV обрабатывает Node.js.
 

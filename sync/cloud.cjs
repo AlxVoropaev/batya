@@ -1,5 +1,5 @@
 'use strict'
-// Only the Mac development build opts into this separate test environment.
+// The Mac admin and development clients use this separate test environment.
 // Each process loads its own synthetic identity, never an administrative key.
 const fs = require('node:fs')
 const os = require('node:os')

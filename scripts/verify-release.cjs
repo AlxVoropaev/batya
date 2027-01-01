@@ -5,9 +5,11 @@ const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const yaml = require('js-yaml')
-const { version, build } = require('../package.json')
+const { version, build, productName } = require('../package.json')
 
-const mac = (process.argv[2] || process.platform) === 'darwin'
+const adminOnly = process.argv.includes('--admin-only')
+const mac = (adminOnly ? process.platform : process.argv[2] || process.platform) === 'darwin'
+if (adminOnly && !mac) throw Error('Admin DMG verification requires macOS')
 const prefix = 'Batya-' + version
 const expected = mac
   ? ['x64', 'arm64'].flatMap(arch => ['zip', 'dmg'].map(ext => prefix + '-mac-' + arch + '.' + ext))
@@ -18,24 +20,49 @@ function checkFeed(resources) {
   for (const key of ['provider', 'owner', 'repo']) assert.equal(feed[key], build.publish[key])
 }
 
-function checkDiskImage(arch, cpu) {
-  const dmg = 'dist/' + prefix + '-mac-' + arch + '.dmg'
+function checkDiskImage(arch, cpu, admin = false) {
+  const product = admin ? require('../build/admin.cjs') : { appId: build.appId, productName }
+  const base = admin ? 'dist/admin/Batya-Admin-' + version : 'dist/' + prefix
+  const dmg = base + '-mac-' + arch + '.dmg'
   const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-dmg-'))
   let mounted = false
   try {
     execFileSync('hdiutil', ['attach', '-readonly', '-nobrowse', '-verify', '-mountpoint', mount, dmg])
     mounted = true
-    const app = path.join(mount, 'Батя.app')
-    const binary = path.join(app, 'Contents/MacOS/Батя')
+    const app = path.join(mount, product.productName + '.app')
+    const binary = path.join(app, 'Contents/MacOS', product.productName)
+    const field = key => execFileSync('plutil', ['-extract', key, 'raw', path.join(app, 'Contents/Info.plist')], { encoding: 'utf8' }).trim()
+    assert.equal(field('CFBundleIdentifier'), product.appId)
+    assert.equal(field('CFBundleShortVersionString'), version)
     assert.equal(execFileSync('lipo', ['-archs', binary], { encoding: 'utf8' }).trim(), cpu)
     execFileSync('codesign', ['--verify', '--deep', '--strict', app])
-    checkFeed(path.join(app, 'Contents/Resources'))
+    const resources = path.join(app, 'Contents/Resources')
+    if (admin) {
+      assert.ok(!fs.existsSync(path.join(resources, 'app-update.yml')))
+      const archive = path.join(resources, 'app.asar')
+      const asar = require('@electron/asar')
+      const entries = asar.listPackage(archive)
+      assert.equal(JSON.parse(asar.extractFile(archive, 'package.json')).main, 'admin/main.cjs')
+      for (const file of ['/admin/main.cjs', '/service/examples.mjs', '/sync/client.cjs',
+        '/node_modules/firebase/package.json', '/node_modules/@fontsource-variable/manrope/index.css']) {
+        assert.ok(entries.includes(file), 'Missing ' + file)
+      }
+      assert.ok(!entries.some(file => /^\/(app\/|admin\/test-)|\/(parent|service)\.json$|\.sqlite$/.test(file)))
+    } else {
+      checkFeed(resources)
+    }
     assert.equal(fs.readlinkSync(path.join(mount, 'Applications')), '/Applications')
     console.log(dmg, 'verified', cpu)
   } finally {
     if (mounted) execFileSync('hdiutil', ['detach', mount])
     if (fs.existsSync(mount)) fs.rmdirSync(mount)
   }
+}
+
+if (mac) {
+  checkDiskImage('x64', 'x86_64', true)
+  checkDiskImage('arm64', 'arm64', true)
+  if (adminOnly) process.exit(0)
 }
 
 const info = load(mac ? 'dist/latest-mac.yml' : 'dist/latest.yml')

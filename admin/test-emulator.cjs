@@ -12,7 +12,16 @@ async function run() {
   const service = createEmulatorClient({ familyId: 'demo-family' })
   let app
   try {
-    app = await _electron.launch({ args: [path.join(__dirname, 'emulator-test-main.cjs')], env: { ...process.env, BATYA_CLOUD_PROJECT: '', BATYA_ADMIN_TEST_PROFILE: profile } })
+    const executablePath = process.env.BATYA_ADMIN_EXECUTABLE
+    app = await _electron.launch({
+      executablePath,
+      args: executablePath ? [] : [path.join(__dirname, 'emulator-test-main.cjs')],
+      env: { ...process.env, HOME: profile, BATYA_CLOUD_PROJECT: '', BATYA_ADMIN_TEST_PROFILE: profile }
+    })
+    if (executablePath) {
+      assert.equal(await app.evaluate(({ app }) => app.isPackaged), true)
+      assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), path.join(profile, 'Library/Application Support/batya-admin-local'))
+    }
     const page = await app.firstWindow()
     page.setDefaultTimeout(10000)
     await page.fill('#email', 'demo-parent@example.test')

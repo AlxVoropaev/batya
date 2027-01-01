@@ -2,7 +2,7 @@
 
 - [Архитектура «Бати» — Windows, Firebase и админка на Mac](ARCH.md)
 - [Пошаговый план реализации и проверки](PLAN.md)
-- [Админка на Mac](../admin/README.md) и [обмен заданиями](../sync/README.md)
+- [Установка админки из DMG и вход на Mac](../admin/README.md) и [обмен заданиями](../sync/README.md)
 - [Firebase на Mac, эмуляторы и права доступа](../firebase/README.md)
 - [Установка службы Windows](../windows/README.md) и [резервная копия плана](../service/backup.md)
 - [Повторения Anki](../integrations/anki/README.md)

@@ -1,7 +1,7 @@
 {
   "name": "batya",
   "productName": "Батя",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Помощник с домашними заданиями",
   "main": "app/main.cjs",
@@ -13,11 +13,13 @@
     "test": "node --test test/*.test.cjs",
     "test:ui": "node test/desktop.cjs",
     "build:mac": "electron-builder --mac --x64 --arm64 --publish never -c.mac.identity=-",
+    "build:admin": "electron-builder --config build/admin.cjs --mac --x64 --arm64 --publish never",
     "build:win": "electron-builder --win --x64 --publish never",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "build:mac:signed": "electron-builder --mac --x64 --arm64 --publish never -c.forceCodeSigning=true -c.extraMetadata.macDeveloperId=yes"
   },
   "devDependencies": {
+    "@electron/asar": "3.4.1",
     "electron": "45.8.3",
     "electron-builder": "26.18.0",
     "js-yaml": "4.3.3",

@@ -20,8 +20,15 @@ async function desktopBackend({ familyId, onChange, onError, profile, cloud }) {
 }
 
 function start({ backendFactory = desktopBackend, profile, model } = {}) {
-  const cloud = !app.isPackaged && backendFactory === desktopBackend && process.env.BATYA_CLOUD_PROJECT
-    ? require('../sync/cloud.cjs').readIdentity('parent') : undefined
+  let cloud
+  if (backendFactory === desktopBackend) {
+    const { cloudDir, readIdentity } = require('../sync/cloud.cjs')
+    // A Finder launch can use only the separately provisioned test profile.
+    const project = app.isPackaged ? 'batya-test-6f738375' : process.env.BATYA_CLOUD_PROJECT
+    if (project && (!app.isPackaged || fs.existsSync(path.join(cloudDir(project), 'parent.json')))) {
+      cloud = readIdentity('parent', project)
+    }
+  }
   const name = cloud ? 'batya-admin-cloud-' + cloud.projectId : 'batya-admin-local'
   const data = profile || path.join(os.homedir(), 'Library', 'Application Support', name)
   fs.mkdirSync(data, { recursive: true, mode: 0o700 })

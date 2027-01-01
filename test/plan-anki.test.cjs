@@ -7,7 +7,6 @@ const { openAnki, studyDay } = require('../integrations/anki/adapter.cjs')
 
 function fixture(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-anki-'))
-  t.after(() => fs.rmSync(directory, { force: true, recursive: true }))
   const state = { time: new Date('2027-01-01T10:00:00.000Z'), due: [101, 102], relearning: [], rated: [], history: {}, dueCount: 2, fail: false, decks: { English: 1 } }
   const calls = []
   const fetchImpl = async (url, options) => {
@@ -30,9 +29,17 @@ function fixture(t) {
   const options = { database: path.join(directory, 'anki.sqlite'), childId: 'demo-child', deckName: 'English', dayStartHour: 4, fetchImpl, now: () => state.time }
   const opened = new Set()
   const open = (changes = {}) => { const adapter = openAnki({ ...options, ...changes }); opened.add(adapter); return adapter }
-  t.after(() => { for (const adapter of opened) { try { adapter.close() } catch {} } })
+  const close = adapter => {
+    adapter.close()
+    opened.delete(adapter)
+  }
+  t.after(() => {
+    // Windows keeps the database file locked until every connection is closed.
+    for (const adapter of opened) close(adapter)
+    fs.rmSync(directory, { force: true, recursive: true })
+  })
   const review = (type = 1, ease = 3, offset = 1000) => ({ id: state.time.getTime() - offset, type, ease })
-  return { state, calls, open, options, review }
+  return { state, calls, open, close, options, review }
 }
 
 test('scheduled reviews complete once, while first-time learning is excluded', async t => {
@@ -114,7 +121,7 @@ test('late first observation is unknown even if due queue is empty and review an
   assert.equal(summary.reason, 'baseline_missing')
   assert.equal(summary.reviewAnswersToday, 1)
   assert.equal(summary.completedReviews, null)
-  adapter.close()
+  f.close(adapter)
   adapter = f.open()
   assert.equal((await adapter.poll()).status, 'unknown')
 })
@@ -144,7 +151,7 @@ test('local snapshot survives restart and network errors preserve its successful
   const f = fixture(t)
   let adapter = f.open()
   const summary = await adapter.poll()
-  adapter.close()
+  f.close(adapter)
   adapter = f.open()
   assert.deepEqual(adapter.latest(), summary)
   f.state.time = new Date('2027-01-01T11:00:00.000Z')
@@ -155,7 +162,7 @@ test('local snapshot survives restart and network errors preserve its successful
   assert.equal(stale.lastSuccessfulAt, summary.lastSuccessfulAt)
   assert.ok(!JSON.stringify(stale).includes('private underlying'))
   f.state.time = new Date('2027-01-02T11:00:00.000Z')
-  adapter.close()
+  f.close(adapter)
   adapter = f.open()
   assert.equal(adapter.latest().reason, 'day_changed')
   assert.equal((await adapter.poll()).day, '2027-01-01')

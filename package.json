@@ -1,7 +1,7 @@
 {
   "name": "batya",
   "productName": "Батя",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Помощник с домашними заданиями",
   "main": "app/main.cjs",

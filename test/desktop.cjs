@@ -25,7 +25,9 @@ async function testDesktop() {
         })
         if (last === 'Лимит') return new Response('', { status: 429 })
         const text = Array.isArray(last) && last[1]?.image_url.startsWith('data:image/jpeg') &&
-          instructions.includes('Математика') ? '**Дроби**. <img src=x>' : 'Сообщений ' + input.length
+          instructions.includes('Математика') && instructions.includes('LaTeX')
+          ? '**Дроби**. Сравни \\(\\frac{1}{3}\\) и \\(\\frac{1}{6}\\).\n\\[\\sqrt{x^2+1}\\]\n<img src=x>'
+          : 'Сообщений ' + input.length
         return Response.json({ output: [{ type: 'message', content: [{ text }] }] })
       }
     })
@@ -50,11 +52,13 @@ async function testDesktop() {
     await page.click('#choices [data-subject="Математика"]')
     await page.setInputFiles('#file', 'build/icon.png')
     await page.waitForSelector('#preview img')
+    await require('./voice.cjs')(page, app)
     await page.fill('#question', 'Сложение дробей')
     await require('./scanner.cjs')(page, app)
     await page.click('#send')
     await page.waitForSelector('.assistant strong')
     assert.equal(await page.locator('.assistant div img').count(), 0)
+    await require('./answer.cjs')(page)
     await page.fill('#question', 'А с одинаковыми знаменателями?')
     await page.press('#question', 'Enter')
     await page.getByText('Сообщений 3').waitFor()
@@ -71,6 +75,7 @@ async function testDesktop() {
     await page.fill('#query', 'знаменателями')
     await page.click('#results .row')
     await page.getByText('Сообщений 3').waitFor()
+    await page.waitForSelector('.assistant .katex-display .katex-html')
     await page.fill('#question', 'Останови')
     await page.click('#send')
     await page.click('[title="Остановить"]')

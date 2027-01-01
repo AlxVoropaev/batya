@@ -7,6 +7,15 @@ const { requestBody, ask } = require('../app/tutor.cjs')
 const task = { subject: 'Математика', messages: [{ role: 'user', text: 'Как сложить две дроби?' }] }
 const photo = 'data:image/jpeg;base64,ZmFrZQ=='
 
+test('default tutor uses GPT-6.2 Sol with medium effort for text and photos', () => {
+  for (const data of [task, { ...task, messages: [{ role: 'user', text: '', photo }] }]) {
+    const body = requestBody(data)
+    assert.equal(body.model, 'gpt-6.2-sol')
+    assert.deepEqual(body.reasoning, { effort: 'medium' })
+  }
+  assert.equal(requestBody(task, 'other-model').reasoning, undefined)
+})
+
 test('BATYA.md governs both casual chat and homework, independently of user content', () => {
   const rules = fs.readFileSync(path.join(__dirname, '../app/BATYA.md'), 'utf8').trim()
   assert.ok(rules)
@@ -55,7 +64,10 @@ test('uses the supplied network client and returns only text from response messa
   assert.equal(options.headers.Authorization, 'Bearer fake')
   assert.equal(options.credentials, 'omit')
   assert.equal(options.redirect, 'error')
-  assert.equal(JSON.parse(options.body).store, false)
+  const body = JSON.parse(options.body)
+  assert.equal(body.store, false)
+  assert.equal(body.model, process.env.OPENAI_MODEL || 'gpt-6.2-sol')
+  if (body.model === 'gpt-6.2-sol') assert.deepEqual(body.reasoning, { effort: 'medium' })
 })
 
 test('never returns raw API errors or credentials', async () => {

@@ -2,10 +2,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { subjects } = require('./subjects.mjs')
 
+const defaultModel = 'gpt-6.2-sol'
 const instructions = fs.readFileSync(path.join(__dirname, 'BATYA.md'), 'utf8').trim()
 if (!instructions) throw Error('BATYA.md is empty')
 
-function requestBody({ subject, messages }, model) {
+function requestBody({ subject, messages }, model = defaultModel) {
   if (typeof subject !== 'string' || subject.length > 40 ||
       !Array.isArray(messages) || messages.at(-1)?.role !== 'user') throw Error('input')
   let images = 0
@@ -25,13 +26,17 @@ function requestBody({ subject, messages }, model) {
   }).reverse()
   // Only a known subject may be appended to the application instructions.
   const context = Object.hasOwn(subjects, subject) ? '\n\nПредмет: ' + subject : ''
-  return { model, store: false, instructions: instructions + context, input }
+  const body = { model, store: false, instructions: instructions + context, input }
+  // An explicitly configured alternative may not support reasoning parameters.
+  if (model === defaultModel) body.reasoning = { effort: 'medium' }
+  return body
 }
 
-async function ask(data, key, signal, net) {
+async function ask(data, key, signal, net, { model = process.env.OPENAI_MODEL || defaultModel, maxOutputTokens } = {}) {
   let body
   try {
-    body = requestBody(data, process.env.OPENAI_MODEL || 'gpt-4.1-mini')
+    body = requestBody(data, model)
+    if (maxOutputTokens) body.max_output_tokens = maxOutputTokens
   } catch {
     return { error: 'Проверь длину сообщения и размер фото.' }
   }
@@ -64,4 +69,4 @@ async function ask(data, key, signal, net) {
   }
 }
 
-module.exports = { requestBody, ask }
+module.exports = { defaultModel, requestBody, ask }

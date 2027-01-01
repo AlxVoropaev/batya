@@ -1,7 +1,7 @@
 {
   "name": "batya",
   "productName": "Батя",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Помощник с домашними заданиями",
   "main": "app/main.cjs",
@@ -12,10 +12,10 @@
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
     "test:ui": "node test/desktop.cjs",
-    "build:mac": "electron-builder --mac --publish never -c.mac.identity=-",
+    "build:mac": "electron-builder --mac --x64 --arm64 --publish never -c.mac.identity=-",
     "build:win": "electron-builder --win --x64 --publish never",
     "hooks:install": "git config --local core.hooksPath .githooks",
-    "build:mac:signed": "electron-builder --mac --publish never -c.forceCodeSigning=true -c.extraMetadata.macDeveloperId=yes"
+    "build:mac:signed": "electron-builder --mac --x64 --arm64 --publish never -c.forceCodeSigning=true -c.extraMetadata.macDeveloperId=yes"
   },
   "devDependencies": {
     "electron": "45.8.3",
@@ -31,12 +31,16 @@
     "artifactName": "Batya-${version}-${os}-${arch}.${ext}",
     "mac": {
       "extraResources": [{ "from": "build/generated/lid-angle", "to": "lid-angle" }],
-      "target": "zip",
+      "target": ["dmg", "zip"],
       "entitlements": "build/entitlements.mac.plist",
       "extendInfo": {
+        "NSMicrophoneUsageDescription": "Микрофон нужен для голосового ввода. После подтверждения запись отправляется в OpenAI для распознавания речи.",
         "NSCameraUsageDescription": "Камера нужна, чтобы сфотографировать страницу тетради и прикрепить её к вопросу."
       },
       "category": "public.app-category.education"
+    },
+    "dmg": {
+      "title": "Batya ${version} ${arch}"
     },
     "win": {
       "target": "nsis",
@@ -55,7 +59,8 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.1",
-    "electron-updater": "6.8.11"
+    "electron-updater": "6.8.11",
+    "katex": "0.19.8"
   },
   "repository": "github:AlxVoropaev/batya"
 }

@@ -1,4 +1,6 @@
 import { setupScanner } from './scanner.mjs'
+import { renderAnswer } from './answer.mjs'
+import { setupVoice } from './voice.mjs'
 import { subjects } from './subjects.mjs'
 
 const $ = selector => document.querySelector(selector)
@@ -38,6 +40,7 @@ const chats = new Map()
 let chat, pending, photo, photoVersion = 0, loadingPhoto = false
 const isBusy = () => !!pending && pending === chat
 
+const voice = setupVoice({ question, notice, settings, busy: () => !!pending })
 const db = new Promise((resolve, reject) => {
   const open = indexedDB.open('batya', 1)
   open.onupgradeneeded = () => open.result.createObjectStore('chats', { keyPath: 'id' })
@@ -113,6 +116,7 @@ function newChat(subject = '', temporary = false) {
 }
 function showChat(item) {
   if (item === chat) return
+  voice.cancel()
   if (isBusy() && chat.temporary) window.batya.stop()
   chat = item
   temp.setAttribute('aria-pressed', String(chat.temporary))
@@ -147,11 +151,7 @@ function render(error) {
       avatar.src = 'cat.svg'
       avatar.alt = 'Батя'
       const body = element('div')
-      // Keep model output as text. Only paired ** delimiters add emphasis.
-      for (const part of message.text.split(/(\*\*[^*\n]+\*\*)/g)) {
-        body.append(part.startsWith('**') && part.endsWith('**') && part.length > 4
-          ? element('strong', part.slice(2, -2)) : part)
-      }
+      renderAnswer(body, message.text)
       if (error && message === entries.at(-1)) {
         const retry = element('button', 'Повторить')
         retry.onclick = () => submit(true)
@@ -175,6 +175,7 @@ function render(error) {
 }
 
 async function submit(retry = false) {
+  if (voice.active()) return
   if (isBusy()) return window.batya.stop()
   if (pending) return notice('В другом чате ещё готовится ответ')
   if (loadingPhoto) return notice('Дождись загрузки фото')
@@ -182,7 +183,7 @@ async function submit(retry = false) {
   if (!retry && !text && !photo) return question.focus()
   const item = chat
   if (await window.batya.status() === 'missing') return settings('Чтобы начать, попроси взрослого добавить ключ OpenAI. Черновик останется в чате.')
-  if (pending || item !== chat) return
+  if (pending || item !== chat || voice.active()) return
   if (!retry) {
     item.messages.push({ role: 'user', text, photo })
     item.title ||= text.slice(0, 65) || item.subject || 'Фото задания'
@@ -321,6 +322,7 @@ $('#theme').onclick = () => theme(localStorage.theme !== 'dark')
 theme(localStorage.theme === 'dark')
 $('#new').onclick = () => newChat()
 temp.onclick = () => {
+  voice.cancel()
   if (chat.messages.length) return newChat(chat.subject, !chat.temporary)
   chat.temporary = !chat.temporary
   temp.setAttribute('aria-pressed', String(chat.temporary))
@@ -337,6 +339,7 @@ for (const [label, name] of Object.entries({ '': 'book', ...subjects })) {
 }
 document.querySelectorAll('[data-start]').forEach(node => {
   node.onclick = () => {
+    if (voice.active()) return notice('Сначала заверши диктовку или нажми Esc.')
     const [before, after] = node.dataset.start.split('|')
     const existing = question.value
     if (existing.length + before.length + after.length > question.maxLength) return notice('Сократи вопрос')

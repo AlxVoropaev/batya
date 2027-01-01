@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('batya', {
   openRelease: () => ipcRenderer.invoke('open-release'),
   onUpdate: callback => { ipcRenderer.on('update-status', (_, status) => callback(status)) },
   status: () => ipcRenderer.invoke('status'),
+  microphone: enabled => ipcRenderer.invoke('microphone', enabled),
+  transcribe: bytes => ipcRenderer.invoke('transcribe', bytes),
   setKey: key => ipcRenderer.invoke('set-key', key),
   ask: data => ipcRenderer.invoke('ask', data),
   stop: () => ipcRenderer.invoke('stop')

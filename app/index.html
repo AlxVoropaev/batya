@@ -13,6 +13,8 @@
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="microphone" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10.5a7 7 0 0 0 14 0M12 18v4"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
     <symbol id="camera" viewBox="0 0 24 24"><path d="M2 9a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="rotate" viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
@@ -70,7 +72,15 @@
           <button type="button" id="scan" class="icon" title="Сканировать тетрадь" aria-label="Сканировать тетрадь" data-icon="camera"></button>
           <button type="button" id="subject" popovertarget="choices"></button>
           <div id="choices" popover></div>
+          <button type="button" id="mic" class="icon" title="Голосовой ввод" aria-label="Голосовой ввод" data-icon="microphone"></button>
           <button id="send" class="icon" title="Отправить" data-icon="arrow"></button>
+        </div>
+        <div id="voice" hidden>
+          <span id="voiceState" role="status"></span>
+          <time id="voiceTime"></time>
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <button type="button" id="cancelVoice" class="icon" title="Отменить (Esc)" aria-label="Отменить голосовой ввод" data-icon="close"></button>
+          <button type="button" id="confirmVoice" class="icon" title="Распознать речь в OpenAI" aria-label="Распознать речь в OpenAI" data-icon="tick"></button>
         </div>
       </form>
       <div class="starters">

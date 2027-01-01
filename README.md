@@ -27,10 +27,10 @@ npm start
 ```sh
 npm test
 npm run test:ui
-npm run build:mac -- --universal
+npm run build:mac
 npm run build:win
 ```
 
-Тест интерфейса открывает Electron в отдельном профиле и имитирует OpenAI. В `dist/` появятся ZIP для macOS (Intel и Apple Silicon) и установщик для Windows x64. Для сборки Mac нужна macOS. [Выпуск релиза и обновления](docs/releases.md).
+Тест интерфейса открывает Electron в отдельном профиле и имитирует OpenAI. В `dist/` появятся отдельные DMG и ZIP для Mac с Intel (x64) и Apple Silicon (arm64), а также установщик для Windows x64. Для сборки Mac нужна macOS. [Выпуск релиза и обновления](docs/releases.md).
 
 [Документация](docs/INDEX.md) · [Правила проекта](AGENTS.md)

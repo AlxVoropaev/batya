@@ -3,6 +3,7 @@ const { pathToFileURL } = require('node:url')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const { ask } = require('./tutor.cjs')
+const { transcribe, isRecording } = require('./transcribe.cjs')
 const { createUpdates } = require('./updates.cjs')
 const { watchLid, stopLid } = require('./lid.cjs')
 
@@ -11,6 +12,7 @@ const pageUrl = pathToFileURL(page).href
 const keyFile = path.join(app.getPath('userData'), 'openai.bin')
 const envKey = process.env.OPENAI_API_KEY?.trim()
 let window, active
+let microphone = false
 
 function handle(channel, callback) {
   ipcMain.handle(channel, (event, ...args) => {
@@ -28,6 +30,10 @@ async function status() {
 }
 
 handle('status', status)
+handle('microphone', enabled => {
+  microphone = enabled === true && window.isVisible()
+  return microphone
+})
 handle('lid-watch', enabled => {
   stopLid()
   if (enabled === true && window.isVisible()) watchLid(app, angle => window?.webContents.send('lid-angle', angle))
@@ -45,19 +51,25 @@ handle('set-key', async key => {
   return status()
 })
 handle('stop', () => active?.abort())
-handle('ask', async data => {
+handle('ask', data => request('ask', data))
+handle('transcribe', bytes => {
+  if (!isRecording(bytes)) return { error: 'Не удалось прочитать запись.' }
+  return request('transcribe', bytes)
+})
+async function request(operation, data) {
   if (active) return { error: 'Дождись предыдущего ответа.' }
   const controller = new AbortController()
   active = controller
   try {
     const key = envKey || (await safeStorage.decryptStringAsync(await fs.readFile(keyFile))).result
-    return await ask(data, key, controller.signal, net)
+    const send = operation === 'transcribe' ? transcribe : ask
+    return await send(data, key, controller.signal, net)
   } catch {
     return { error: 'Не удалось прочитать ключ. Укажи его заново в настройках.' }
   } finally {
     active = null
   }
-})
+}
 
 function createWindow() {
   window = new BrowserWindow({
@@ -71,9 +83,14 @@ function createWindow() {
   })
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', event => event.preventDefault())
-  window.webContents.on('did-start-navigation', () => { stopLid(); active?.abort() })
-  window.webContents.on('render-process-gone', stopLid)
-  window.on('closed', () => { stopLid(); active?.abort(); window = null })
+  function cleanup() {
+    microphone = false
+    stopLid()
+    active?.abort()
+  }
+  window.webContents.on('did-start-navigation', cleanup)
+  window.webContents.on('render-process-gone', cleanup)
+  window.on('closed', () => { cleanup(); window = null })
   window.loadFile(page)
 }
 
@@ -90,12 +107,15 @@ app.whenReady().then(() => {
     return permission === 'media' && contents === window?.webContents &&
       details.isMainFrame && details.requestingUrl === pageUrl
   }
+  function allowedMedia(type) {
+    return type === 'video' || (type === 'audio' && microphone && window.isVisible())
+  }
   session.defaultSession.setPermissionRequestHandler((contents, permission, reply, details) => {
     reply(localMedia(contents, permission, details) &&
-      details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'video')
+      details.mediaTypes?.length === 1 && allowedMedia(details.mediaTypes[0]))
   })
   session.defaultSession.setPermissionCheckHandler((contents, permission, _origin, details) =>
-    localMedia(contents, permission, details) && details.mediaType === 'video')
+    localMedia(contents, permission, details) && allowedMedia(details.mediaType))
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
   createWindow()
   if (enabled) {

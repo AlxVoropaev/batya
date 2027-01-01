@@ -101,12 +101,22 @@ function listChats() {
     if (!searching) {
       const del = button('trash', '', () => {
         $('#confirm').onclick = async () => {
-          $('#deletion').close()
+          // Ignore late replies while the delete transaction is pending.
+          if (!chats.delete(item.id)) return
           if (item === pending) window.batya.stop()
-          if (item === chat) newChat()
-          chats.delete(item.id)
-          listChats()
-          try { await store('delete', item.id) } catch { notice('Не удалось удалить чат с диска') }
+          try {
+            await store('delete', item.id)
+          } catch {
+            chats.set(item.id, item)
+            $('#deletion').close()
+            return notice('Не удалось удалить чат с диска')
+          }
+          $('#deletion').close()
+          if (item === chat) {
+            // Switching chats normally saves the previous draft, including assignments.
+            chat = undefined
+            newChat()
+          } else listChats()
         }
         $('#deletion').showModal()
       })

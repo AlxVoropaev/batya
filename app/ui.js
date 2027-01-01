@@ -1,4 +1,5 @@
 import { setupScanner } from './scanner.mjs'
+import { subjects } from './subjects.mjs'
 
 const $ = selector => document.querySelector(selector)
 function element(tag, text, className) {
@@ -30,10 +31,6 @@ function notice(text) {
   timer = setTimeout(() => { $('#notice').hidden = true }, 3400)
 }
 
-const subjects = {
-  'Математика': 'math', 'Русский язык': 'letters', 'Английский язык': 'globe',
-  'Литература': 'book', 'Окружающий мир': 'planet'
-}
 const question = $('#question')
 const temp = $('#temp')
 const prefs = $('#prefs')

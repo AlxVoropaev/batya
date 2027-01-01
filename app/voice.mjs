@@ -140,6 +140,7 @@ export function setupVoice({ question, notice, settings, busy }) {
         close()
         return settings('Для голосового ввода попроси взрослого добавить ключ OpenAI.')
       }
+      if (status === 'unavailable-service') return close('Служба Бати пока недоступна.')
       session.requesting = true
       const allowed = await window.batya.microphone(true)
       if (session !== current) return

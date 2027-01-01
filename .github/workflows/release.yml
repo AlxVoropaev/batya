@@ -55,6 +55,28 @@ jobs:
       - run: npm exec -- install-electron
       - run: npm test
       - run: npm run test:ui
+      - run: node test/plan-ui.cjs
+      - name: Test service and Windows bundle
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:BATYA_TEST_NODE = (Get-Command node.exe).Source
+          dotnet run --project windows/test/Policy.Tests.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test windows/test/bundle.test.cjs
+      - name: Test local integrations and both Electron clients
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          JAVA_HOME=$(/usr/libexec/java_home -v 21)
+          export JAVA_HOME
+          npm ci --prefix sync
+          npm ci --prefix firebase
+          npm test --prefix sync
+          npm test --prefix integrations/mojo
+          node --test admin/test-screen-store.cjs
+          node admin/test-ui.cjs
+          npm run test:desktop --prefix firebase
       - name: Package Windows
         if: runner.os == 'Windows'
         run: npm run build:win

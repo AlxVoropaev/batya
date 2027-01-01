@@ -1,0 +1,14 @@
+{
+  "integration": {
+    "version": "2.3.4",
+    "url": "https://github.com/noiwid/HAFamilySafety/archive/refs/tags/v2.3.4.tar.gz",
+    "sha256": "18942d540b0eac66998907f9c59e5a04f65159e2de4446c95265a6288927fae9"
+  },
+  "library": {
+    "version": "1.1.2",
+    "url": "https://pypi.org/project/pyfamilysafety/1.1.2/#files",
+    "sha256": "a4c202306abfdfd5bb33a7e5c470ba8b44abe647c34a67a37ef0382c6b0627d2"
+  },
+  "tested_home_assistant": "2026.12.4",
+  "test_image": "ghcr.io/home-assistant/home-assistant@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea"
+}

@@ -10,3 +10,7 @@ dist/
 *.p8
 openai.bin
 build/generated/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*

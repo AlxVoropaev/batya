@@ -1,0 +1,28 @@
+{
+  "childId": "demo-child",
+  "weekStart": "2001-02-05",
+  "assignments": [
+    {
+      "sourceId": "math-2001-02-05",
+      "subject": "Математика",
+      "lessonDate": "2001-02-05",
+      "title": "Сложение дробей",
+      "text": "Попробуй сложить 1/6 и 1/3. Запиши свою попытку и объясни первый шаг.",
+      "dueAt": null,
+      "cancelled": false,
+      "attachments": [{ "id": "practice", "name": "Тренировка.pdf", "url": "https://school.example/practice.pdf" }],
+      "teacherSubmission": { "status": "unknown", "submittedAt": null }
+    },
+    {
+      "sourceId": "reading-2001-02-06",
+      "subject": "Чтение",
+      "lessonDate": "2001-02-06",
+      "title": "Рассказ про сад",
+      "text": "Прочитай вымышленный рассказ о школьном саде. Почему герои решили посадить яблоню?",
+      "dueAt": "2001-02-07T06:00:00Z",
+      "cancelled": false,
+      "attachments": [],
+      "teacherSubmission": { "status": "not_submitted", "submittedAt": null }
+    }
+  ]
+}

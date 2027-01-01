@@ -1,0 +1,18 @@
+{
+  "name": "batya-firebase-emulator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/emulators.mjs exec",
+    "test:desktop": "node scripts/emulators.mjs desktop",
+    "emulators": "node scripts/emulators.mjs start",
+    "seed": "node scripts/seed.mjs",
+    "test:rules": "node --test --test-concurrency=1 test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "15.37.0"
+  }
+}

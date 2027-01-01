@@ -6,6 +6,7 @@ const { ask } = require('./tutor.cjs')
 const { transcribe, isRecording } = require('./transcribe.cjs')
 const { createUpdates } = require('./updates.cjs')
 const { watchLid, stopLid } = require('./lid.cjs')
+const plan = require('./plan-client.cjs').connectPlan(app)
 
 const page = path.join(__dirname, 'index.html')
 const pageUrl = pathToFileURL(page).href
@@ -25,6 +26,7 @@ function handle(channel, callback) {
 }
 
 async function status() {
+  if (plan) return plan.request('status', {}).catch(() => 'unavailable-service')
   if (envKey) return 'env'
   return fs.access(keyFile).then(() => 'saved', () => 'missing')
 }
@@ -34,11 +36,14 @@ handle('microphone', enabled => {
   microphone = enabled === true && window.isVisible()
   return microphone
 })
+handle('plan-enabled', () => Boolean(plan))
+handle('plan-list', () => plan ? plan.request('plan.list', {}) : [])
 handle('lid-watch', enabled => {
   stopLid()
   if (enabled === true && window.isVisible()) watchLid(app, angle => window?.webContents.send('lid-angle', angle))
 })
 handle('set-key', async key => {
+  if (plan) return 'unavailable'
   if (envKey) return 'env'
   if (key === '') {
     await fs.rm(keyFile, { force: true })
@@ -61,6 +66,16 @@ async function request(operation, data) {
   const controller = new AbortController()
   active = controller
   try {
+    if (plan) {
+      const requestId = require('node:crypto').randomUUID()
+      controller.signal.addEventListener('abort', () => {
+        plan.request('stop', { requestId }).catch(() => {})
+      }, { once: true })
+      if (operation === 'transcribe') data = Buffer.from(data).toString('base64')
+      return await plan.request(operation, { requestId, data }).catch(() => ({
+        error: 'Служба Бати недоступна. Когда связь появится, повтори отправку.'
+      }))
+    }
     const key = envKey || (await safeStorage.decryptStringAsync(await fs.readFile(keyFile))).result
     const send = operation === 'transcribe' ? transcribe : ask
     return await send(data, key, controller.signal, net)
@@ -95,6 +110,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (plan?.resume) require('electron').powerMonitor.on('resume', () => plan.resume().catch(() => {}))
   const enabled = app.isPackaged && ['win32', 'darwin'].includes(process.platform)
   // Squirrel.Mac needs a consistent signing identity across releases.
   const installable = process.platform === 'win32' || require('../package.json').macDeveloperId === 'yes'
@@ -124,4 +140,5 @@ app.whenReady().then(() => {
   }
   app.on('activate', () => { if (!window) createWindow() })
 })
+app.on('will-quit', () => plan?.close())
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })

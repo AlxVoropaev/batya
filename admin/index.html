@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Батя · Админка</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="ui.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span aria-hidden="true">Б</span><div><strong>Батя</strong><small>Админка</small></div></div>
+    <span class="environment">Локальная проверка</span>
+    <button id="signOut" hidden>Выйти</button>
+  </header>
+  <main>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section id="login" class="login card">
+      <p class="eyebrow">План и результаты</p>
+      <h1>Задания от тебя.<br>Прогресс — от Бати.</h1>
+      <p class="description">Отправь задание сейчас. На ноутбуке оно появится при следующем подключении.</p>
+      <form id="loginForm">
+        <div class="fields two">
+          <label>Семья<input id="familyId" name="familyId" value="demo-family" required maxlength="64" pattern="[A-Za-z0-9_-]+" autocomplete="off"></label>
+          <label>Ребёнок<input id="childId" name="childId" value="demo-child" required maxlength="64" pattern="[A-Za-z0-9_-]+" autocomplete="off"></label>
+        </div>
+        <label>Почта взрослого<input id="email" name="email" type="email" required maxlength="254" autocomplete="username"></label>
+        <label>Пароль<input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+        <button class="primary" type="submit">Войти</button>
+      </form>
+      <p class="footnote">Этот прототип подключается только к эмуляторам на этом компьютере. Используй вымышленные учётные записи.</p>
+    </section>
+    <section id="workspace" hidden>
+      <div class="page-title"><div><p id="identity" class="eyebrow"></p><h1>Задания и результаты</h1></div><div class="actions"><button id="devicesButton">Устройства</button><button id="refresh">Обновить</button><button id="newAssignment" class="primary">Новое задание</button></div></div>
+      <div id="empty" class="card empty" hidden><span aria-hidden="true">✦</span><h2>Начнём с одного задания</h2><p>Коротко напиши, что сделать и к какому сроку.</p><button id="emptyNew">Добавить задание</button></div>
+      <div id="assignments" class="assignments" aria-live="polite"></div>
+      <p class="footnote">«Отправлено» — задание сохранено для доставки. «Получено» — оно уже на ноутбуке. Результат проверки появится отдельно.</p>
+      <section id="screenTime" class="card screen-time" aria-labelledby="screenTitle">
+        <div class="screen-header"><div><p class="eyebrow">По профилям Windows</p><h2 id="screenTitle">Экранное время</h2></div><span class="environment">По Москве</span></div>
+        <p id="screenError" class="screen-notice" role="status" hidden></p>
+        <div class="screen-table-wrap"><table class="screen-table"><thead><tr><th scope="col">Профиль</th><th scope="col">Сегодня</th><th scope="col">За 7 дней</th><th scope="col">Опрос Microsoft</th></tr></thead><tbody id="screenRows"></tbody></table></div>
+        <p id="screenSource" class="screen-meta"></p>
+        <p id="screenSync" class="screen-meta"></p>
+        <p class="footnote">Время указано в часах и минутах. Сегодняшний день ещё идёт. «Нет данных» означает пропуск. «0:00» — полученный нулевой итог. Если есть пропуски, полного итога за неделю пока нет.</p>
+      </section>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="assignmentForm">
+      <div class="dialog-title"><h2 id="editorTitle">Новое задание</h2><button class="close" type="button" data-close="editor" aria-label="Закрыть">×</button></div>
+      <input id="assignmentId" type="hidden">
+      <label>Тип задания<select id="kind"><option value="task">Задание</option><option value="reading">Чтение</option></select></label>
+      <button id="demoTask" class="example" type="button">Пример «Половина пути»</button>
+      <label>Название<input id="title" required maxlength="160" placeholder="Прочитать рассказ"></label>
+      <label><span id="textLabel">Что сделать</span><textarea id="text" required maxlength="8000" rows="6" placeholder="Коротко напиши условие и что нужно сделать."></textarea></label>
+      <div id="readingQuestions" hidden>
+        <p class="description">Добавь два разных вопроса по тексту. Батя задаст их после пересказа.</p>
+        <label>Первый вопрос<input id="questionOne" maxlength="500"></label>
+        <label>Второй вопрос<input id="questionTwo" maxlength="500"></label>
+      </div>
+      <label>Срок <span class="optional">если нужен</span><input id="dueAt" type="datetime-local"></label>
+      <div class="dialog-actions"><button type="button" data-close="editor">Отмена</button><button class="primary" type="submit">Сохранить и отправить</button></div>
+    </form>
+  </dialog>
+  <dialog id="devices" aria-labelledby="devicesTitle">
+    <div class="dialog-title"><h2 id="devicesTitle">Ноутбук ребёнка</h2><button class="close" type="button" data-close="devices" aria-label="Закрыть">×</button></div>
+    <p class="description">Привяжи служебную учётную запись из локального стенда к этому ребёнку.</p>
+    <form id="deviceForm">
+      <label>ID устройства<input id="deviceId" required maxlength="64" pattern="[A-Za-z0-9_-]+" placeholder="demo-laptop"></label>
+      <label>UID служебной учётной записи<input id="serviceUid" required maxlength="64" pattern="[A-Za-z0-9_-]+" autocomplete="off"></label>
+      <div class="dialog-actions"><button id="revoke" type="button">Отозвать доступ</button><button class="primary" type="submit">Привязать</button></div>
+    </form>
+  </dialog>
+  <dialog id="cancelDialog" aria-labelledby="cancelTitle">
+    <h2 id="cancelTitle">Отменить задание?</h2>
+    <p class="description">Отмена придёт на ноутбук при следующем подключении. Предыдущий результат сохранится.</p>
+    <div class="dialog-actions"><button data-close="cancelDialog">Оставить</button><button id="confirmCancel" class="danger">Отменить задание</button></div>
+  </dialog>
+</body>
+</html>

@@ -2,6 +2,7 @@ import { setupScanner } from './scanner.mjs'
 import { renderAnswer } from './answer.mjs'
 import { setupVoice } from './voice.mjs'
 import { subjects } from './subjects.mjs'
+import { setupPlan } from './plan.mjs'
 
 const $ = selector => document.querySelector(selector)
 function element(tag, text, className) {
@@ -39,8 +40,26 @@ const prefs = $('#prefs')
 const chats = new Map()
 let chat, pending, photo, photoVersion = 0, loadingPhoto = false
 const isBusy = () => !!pending && pending === chat
-
 const voice = setupVoice({ question, notice, settings, busy: () => !!pending })
+const plan = setupPlan({
+  open: openAssignment,
+  notice,
+  getReadingDraft: () => chat?.readingDraft,
+  saveReadingDraft: values => {
+    if (!chat?.assignment) return
+    chat.readingDraft = values
+    if (!chat.temporary) chats.set(chat.id, chat)
+    remember(chat)
+  },
+  submitReading: text => {
+    voice.cancel()
+    if (pending) return notice('Дождись ответа Бати. Пересказ и ответы сохранены.')
+    question.value = text
+    saveDraft()
+    submit()
+  }
+})
+
 const db = new Promise((resolve, reject) => {
   const open = indexedDB.open('batya', 1)
   open.onupgradeneeded = () => open.result.createObjectStore('chats', { keyPath: 'id' })
@@ -84,8 +103,8 @@ function listChats() {
         $('#confirm').onclick = async () => {
           $('#deletion').close()
           if (item === pending) window.batya.stop()
-          chats.delete(item.id)
           if (item === chat) newChat()
+          chats.delete(item.id)
           listChats()
           try { await store('delete', item.id) } catch { notice('Не удалось удалить чат с диска') }
         }
@@ -114,20 +133,38 @@ function choose(subject) {
 function newChat(subject = '', temporary = false) {
   showChat({ id: crypto.randomUUID(), subject, temporary, messages: [] })
 }
+function saveDraft() {
+  if (!chat) return
+  chat.draft = { text: question.value, photo }
+  if (chat.assignment && !chat.temporary) chats.set(chat.id, chat)
+  remember(chat)
+}
+function openAssignment(assignment) {
+  const existing = [...chats.values()].find(item => !item.temporary && item.assignment?.id === assignment.id && item.assignment?.version === assignment.version)
+  if (existing) {
+    existing.assignment = assignment
+    showChat(existing)
+    plan.showContext(existing.assignment)
+  } else {
+    showChat({ id: crypto.randomUUID(), title: assignment.title, subject: '', temporary: false, messages: [], assignment, time: Date.now() })
+  }
+}
 function showChat(item) {
   if (item === chat) return
   voice.cancel()
+  saveDraft()
   if (isBusy() && chat.temporary) window.batya.stop()
   chat = item
   temp.setAttribute('aria-pressed', String(chat.temporary))
-  question.value = ''
-  setPhoto()
+  question.value = chat.draft?.text || ''
+  setPhoto(chat.draft?.photo || '')
   choose(chat.subject)
   listChats()
   render(chat.messages.at(-1)?.role === 'user' && !isBusy() ? 'Ответ не получен.' : '')
 }
 
 function render(error) {
+  plan.showContext(chat.assignment)
   $('#thread').hidden = !chat.messages.length
   $('#title').textContent = chat.title || ''
   const messages = $('#messages')
@@ -182,13 +219,17 @@ async function submit(retry = false) {
   const text = question.value.trim()
   if (!retry && !text && !photo) return question.focus()
   const item = chat
-  if (await window.batya.status() === 'missing') return settings('Чтобы начать, попроси взрослого добавить ключ OpenAI. Черновик останется в чате.')
+  const status = await window.batya.status()
+  if (status === 'missing') return settings('Чтобы начать, попроси взрослого добавить ключ OpenAI. Черновик останется в чате.')
+  if (status === 'unavailable-service') return notice('Служба Бати пока недоступна. Черновик сохранён, попробуй чуть позже.')
+  if (item.assignment && !await plan.validate(item.assignment)) return
   if (pending || item !== chat || voice.active()) return
   if (!retry) {
-    item.messages.push({ role: 'user', text, photo })
+    item.messages.push({ role: 'user', text, photo, ...(item.assignment ? { attemptId: crypto.randomUUID() } : {}) })
     item.title ||= text.slice(0, 65) || item.subject || 'Фото задания'
     question.value = ''
     setPhoto()
+    delete item.draft
   }
   item.time = Date.now()
   if (!item.temporary) chats.set(item.id, item)
@@ -198,13 +239,16 @@ async function submit(retry = false) {
   question.focus()
   let result
   try {
-    result = await window.batya.ask({ subject: item.subject, messages: item.messages.slice(-20) })
+    const attempt = item.messages.at(-1)
+    if (item.assignment && !attempt.attemptId) attempt.attemptId = crypto.randomUUID()
+    result = await window.batya.ask({ subject: item.subject, messages: item.messages.slice(-20), ...(item.assignment ? { assignment: { id: item.assignment.id, version: item.assignment.version, attemptId: attempt.attemptId } } : {}) })
   } catch {
     result = { error: 'Не удалось получить ответ.' }
   }
   pending = null
   if (result.text) {
     item.messages.push({ role: 'assistant', text: result.text })
+    if (item.assignment && result.progress) plan.update(item.assignment, result.progress)
     remember(item)
   }
   if (item === chat) render(result.error)
@@ -241,6 +285,7 @@ async function attach(file) {
     const jpeg = canvas.toDataURL('image/jpeg', 0.87)
     if (jpeg.length > 4_000_000) throw Error()
     setPhoto(jpeg)
+    saveDraft()
     question.focus()
   } catch {
     notice('Не удалось прочитать фото. Попробуй другое изображение.')
@@ -254,13 +299,15 @@ async function settings(message) {
   $('#state').textContent = message || {
     env: 'Ключ задан через OPENAI_API_KEY.',
     saved: 'Ключ сохранён на устройстве. Введи новый для замены.',
-    missing: 'Добавь ключ для ответов Бати. Он сохранится на этом устройстве.'
+    missing: 'Добавь ключ для ответов Бати. Он сохранится на этом устройстве.',
+    service: 'Ответы готовит служба Бати. Настройки подключения доступны взрослому.',
+    'unavailable-service': 'Служба Бати пока недоступна. Настройки подключения доступны взрослому.'
   }[status]
   $('#key').value = ''
   $('#forget').hidden = status !== 'saved'
-  $('#key').hidden = $('#save').hidden = status === 'env'
+  $('#key').hidden = $('#save').hidden = ['env', 'service', 'unavailable-service'].includes(status)
   prefs.showModal()
-  if (status !== 'env') $('#key').focus()
+  if (!$('#key').hidden) $('#key').focus()
 }
 async function setKey(value) {
   try {
@@ -351,13 +398,15 @@ document.querySelectorAll('[data-start]').forEach(node => {
 $('#attach').onclick = () => $('#file').click()
 setupScanner(src => {
   setPhoto(src)
+  saveDraft()
   question.focus()
 }, () => $('#file').click())
 $('#file').onchange = event => {
   attach(event.target.files[0])
   event.target.value = ''
 }
-$('#preview button').onclick = () => setPhoto()
+$('#preview button').onclick = () => { setPhoto(); saveDraft() }
+question.addEventListener('input', saveDraft)
 question.onpaste = event => {
   if (event.clipboardData.files.length) {
     event.preventDefault()

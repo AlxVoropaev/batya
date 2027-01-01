@@ -1,0 +1,8 @@
+{
+  "name": "batya-mojo-local",
+  "private": true,
+  "version": "0.0.0",
+  "type": "commonjs",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test test-export.cjs" }
+}

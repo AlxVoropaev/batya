@@ -1,0 +1,13 @@
+{
+  "name": "batya-sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "test:integration": "node --test test/emulator.cjs"
+  },
+  "dependencies": {
+    "firebase": "13.5.1"
+  }
+}

@@ -7,6 +7,7 @@
   <title>Батя</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="scanner.css">
+  <link rel="stylesheet" href="plan.css">
   <script type="module" src="ui.js"></script>
 </head>
 <body>
@@ -40,6 +41,7 @@
     <div class="brand"><img src="cat.svg" alt="">Батя<button class="icon" data-icon="panel" id="collapse" title="Свернуть меню"></button></div>
     <button class="row new" id="new" data-icon="plus">Новый чат</button>
     <button class="row" id="find" data-icon="search">Поиск чатов<kbd></kbd></button>
+    <button class="row" id="planButton" data-icon="book" hidden>Мои задания</button>
     <div class="scroll">
       <h2>Предметы</h2>
       <nav id="subjects" aria-label="Начать чат по предмету"></nav>
@@ -58,6 +60,13 @@
     </header>
     <div id="thread" role="log" aria-label="Переписка" hidden><div id="messages" class="wrap"></div></div>
     <section class="wrap" id="work">
+      <section id="assignmentContext" aria-labelledby="assignmentTitle" hidden>
+        <div class="assignment-head"><span id="assignmentMeta"></span><button id="assignmentPlan" type="button">Все задания</button></div>
+        <h2 id="assignmentTitle"></h2>
+        <p id="assignmentText"></p>
+        <p id="assignmentStatus" role="status" aria-live="polite"></p>
+        <button id="openReading" type="button" hidden>Пересказать и ответить на вопросы</button>
+      </section>
       <div class="intro">
         <img src="study.svg" alt="" class="mascot">
         <h1>Привет, Саня!</h1>
@@ -100,6 +109,28 @@
     </section>
     <footer>Батя может ошибаться. Проверяй важные ответы.</footer>
   </main>
+  <dialog id="planDialog" aria-labelledby="planTitle">
+    <button class="icon dismiss" data-icon="close" title="Закрыть задания"></button>
+    <div class="plan-heading"><h3 id="planTitle">Мои задания</h3><button id="refreshPlan" type="button">Обновить</button></div>
+    <p id="planState" role="status" aria-live="polite"></p>
+    <div id="planList"></div>
+  </dialog>
+  <dialog id="readingDialog" aria-labelledby="readingTitle">
+    <button class="icon dismiss" data-icon="close" title="Закрыть чтение"></button>
+    <h3 id="readingTitle">Чтение</h3>
+    <p>Прочитай текст, перескажи его своими словами и ответь на два вопроса.</p>
+    <details id="readingSource" open><summary>Читать текст</summary><div id="readingText"></div></details>
+    <form id="readingForm" novalidate>
+      <label for="readingRetelling">Твой пересказ</label>
+      <textarea id="readingRetelling" rows="4" maxlength="4000" required placeholder="Что произошло? Что тебе запомнилось?"></textarea>
+      <label for="readingAnswer1" id="readingQuestion1"></label>
+      <textarea id="readingAnswer1" rows="2" maxlength="1800" required></textarea>
+      <label for="readingAnswer2" id="readingQuestion2"></label>
+      <textarea id="readingAnswer2" rows="2" maxlength="1800" required></textarea>
+      <p id="readingState" role="status" aria-live="polite"></p>
+      <div class="actions"><button class="primary" type="submit">Проверить чтение</button></div>
+    </form>
+  </dialog>
   <dialog id="scanner" aria-labelledby="scanTitle">
     <button class="icon dismiss" data-icon="close" title="Закрыть сканер"></button>
     <div class="scan-header">

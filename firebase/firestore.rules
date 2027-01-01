@@ -1,0 +1,176 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function identifier(value) {
+      return value is string && value.matches('^[A-Za-z0-9_-]{1,64}$');
+    }
+    function integer(value) { return value is int && value >= 1 && value <= 2147483647; }
+    function iso(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{3})?Z$');
+    }
+    function isoMillis(value) {
+      return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9][.][0-9]{3}Z$');
+    }
+    function memberPath(family) {
+      return /databases/$(database)/documents/families/$(family)/members/$(request.auth.uid);
+    }
+    function member(family) { return get(memberPath(family)).data; }
+    function parent(family) {
+      return signedIn() && exists(memberPath(family)) && member(family).active == true
+        && member(family).role == 'parent';
+    }
+    function isDeviceService(family) {
+      let m = member(family);
+      let path = /databases/$(database)/documents/families/$(family)/devices/$(m.deviceId);
+      return signedIn() && m.active == true && m.role == 'service'
+        && exists(path) && get(path).data.serviceUid == request.auth.uid
+        && get(path).data.revoked == false;
+    }
+    function ownDevice(family, device) {
+      return isDeviceService(family) && member(family).deviceId == device;
+    }
+    function child(family, id) {
+      return isDeviceService(family) && id in get(/databases/$(database)/documents/families/$(family)/devices/$(member(family).deviceId)).data.childIds;
+    }
+    function readsChild(family, id) { return parent(family) || child(family, id); }
+    function assignment(data, id) {
+      return data.keys().hasAll(['id','childId','source','version','title','text','dueAt','cancelled'])
+        && data.keys().hasOnly(['id','childId','source','version','title','text','dueAt','cancelled','kind','questions'])
+        && identifier(id) && data.id == id && identifier(data.childId)
+        && data.source == 'parent' && integer(data.version)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 8000
+        && (data.dueAt == null || iso(data.dueAt)) && data.cancelled is bool
+        && (!data.keys().hasAny(['kind','questions'])
+          || (data.keys().hasAll(['kind','questions']) && data.kind == 'reading'
+            && data.questions is list && data.questions.size() == 2
+            && data.questions[0] is string && data.questions[0].size() >= 1 && data.questions[0].size() <= 500
+            && data.questions[1] is string && data.questions[1].size() >= 1 && data.questions[1].size() <= 500
+            && data.questions[0] != data.questions[1]));
+    }
+    function progress(family, data, id) {
+      let a = get(/databases/$(database)/documents/families/$(family)/assignments/$(data.assignmentId)).data;
+      return data.keys().hasAll(['assignmentId','childId','deviceId','version','attemptNo','outcome'])
+        && data.keys().hasOnly(['assignmentId','childId','deviceId','version','attemptNo','outcome'])
+        && identifier(data.assignmentId) && identifier(data.childId) && identifier(data.deviceId)
+        && integer(data.version) && data.version <= a.version && data.childId == a.childId
+        && data.attemptNo is int && data.attemptNo >= 0 && data.attemptNo <= 2147483647
+        && ((data.outcome == 'received' && data.attemptNo == 0)
+          || (data.outcome in ['retry','passed'] && data.attemptNo > 0))
+        && id == data.assignmentId + '~' + string(data.version) + '~' + string(data.attemptNo) + '~' + data.deviceId;
+    }
+    match /families/{family} {
+      allow read: if parent(family);
+      allow write: if false;
+      match /members/{uid} {
+        allow read: if parent(family) || (signedIn() && request.auth.uid == uid && isDeviceService(family));
+        // A trusted provisioning process creates the first adult. Clients may only bind services.
+        allow create: if parent(family) && uid != request.auth.uid
+          && request.resource.data.keys().hasAll(['role','active','deviceId'])
+          && request.resource.data.keys().hasOnly(['role','active','deviceId'])
+          && request.resource.data.role == 'service' && request.resource.data.active == true
+          && identifier(request.resource.data.deviceId)
+          && getAfter(/databases/$(database)/documents/families/$(family)/devices/$(request.resource.data.deviceId)).data.serviceUid == uid;
+        allow update: if parent(family) && resource.data.role == 'service'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+          && request.resource.data.active is bool;
+        allow delete: if false;
+      }
+      match /devices/{device} {
+        function validDevice(data) {
+          return data.keys().hasAll(['id','serviceUid','childIds','revoked'])
+            && data.keys().hasOnly(['id','serviceUid','childIds','revoked'])
+            && data.id == device && identifier(device) && identifier(data.serviceUid)
+            && data.childIds is list && data.childIds.size() >= 1 && data.childIds.size() <= 10
+            && data.revoked is bool
+            && getAfter(/databases/$(database)/documents/families/$(family)/members/$(data.serviceUid)).data.role == 'service'
+            && getAfter(/databases/$(database)/documents/families/$(family)/members/$(data.serviceUid)).data.deviceId == device;
+        }
+        allow read: if parent(family) || ownDevice(family, device);
+        allow create: if parent(family) && validDevice(request.resource.data)
+          && request.resource.data.revoked == false;
+        allow update: if parent(family) && validDevice(request.resource.data)
+          && request.resource.data.serviceUid == resource.data.serviceUid;
+        allow delete: if false;
+      }
+      match /children/{id} {
+        allow read: if readsChild(family,id);
+        allow create, update: if parent(family) && identifier(id)
+          && request.resource.data.keys().hasAll(['id','name'])
+          && request.resource.data.keys().hasOnly(['id','name'])
+          && request.resource.data.id == id && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80;
+        allow delete: if false;
+      }
+      match /assignments/{id} {
+        allow read: if readsChild(family,resource.data.childId);
+        allow create: if parent(family) && assignment(request.resource.data,id);
+        allow update: if parent(family) && assignment(request.resource.data,id)
+          && request.resource.data.childId == resource.data.childId
+          && (request.resource.data == resource.data
+            || request.resource.data.version > resource.data.version);
+        allow delete: if false;
+      }
+      match /progress/{id} {
+        allow read: if readsChild(family,resource.data.childId);
+        allow create: if ownDevice(family,request.resource.data.deviceId)
+          && child(family,request.resource.data.childId) && progress(family,request.resource.data,id);
+        allow update: if ownDevice(family,request.resource.data.deviceId)
+          && child(family,request.resource.data.childId) && request.resource.data == resource.data;
+        allow delete: if false;
+      }
+      match /settings/{childId} {
+        function validSettings(data) {
+          return data.keys().hasAll(['childId','version','readingEnabled'])
+            && data.keys().hasOnly(['childId','version','readingEnabled'])
+            && identifier(childId) && data.childId == childId
+            && integer(data.version) && data.readingEnabled is bool;
+        }
+        allow read: if readsChild(family,childId);
+        allow create: if parent(family) && validSettings(request.resource.data);
+        allow update: if parent(family) && validSettings(request.resource.data)
+          && (request.resource.data == resource.data || request.resource.data.version > resource.data.version);
+        allow delete: if false;
+      }
+      match /screen_time/{id} {
+        function validTime(data) {
+          return data.keys().hasAll(['childId','deviceId','profileId','day','ms','polledAt'])
+            && data.keys().hasOnly(['childId','deviceId','profileId','day','ms','polledAt'])
+            && identifier(data.childId) && identifier(data.deviceId) && identifier(data.profileId)
+            && data.day is string && data.day.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+            && (data.ms == null || (data.ms is int && data.ms >= 0))
+            && isoMillis(data.polledAt)
+            && id == data.deviceId + '~' + data.profileId + '~' + data.day;
+        }
+        // A transaction reads its own destination before creating a first sample.
+        allow get: if resource == null && isDeviceService(family)
+          && id.matches('^' + member(family).deviceId + '~[A-Za-z0-9_-]{1,64}~[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+        allow read: if readsChild(family,resource.data.childId);
+        allow create: if ownDevice(family,request.resource.data.deviceId)
+          && child(family,request.resource.data.childId) && validTime(request.resource.data);
+        allow update: if ownDevice(family,request.resource.data.deviceId)
+          && child(family,request.resource.data.childId) && validTime(request.resource.data)
+          && request.resource.data.childId == resource.data.childId
+          && (request.resource.data == resource.data || request.resource.data.polledAt > resource.data.polledAt);
+        allow delete: if false;
+      }
+      match /events/{id} {
+        function validEvent(data) {
+          return data.keys().hasAll(['id','childId','deviceId','type','observedAt'])
+            && data.keys().hasOnly(['id','childId','deviceId','type','observedAt'])
+            && identifier(id) && data.id == id && identifier(data.childId) && identifier(data.deviceId)
+            && data.type in ['family_signin_required','family_unavailable'] && isoMillis(data.observedAt);
+        }
+        allow read: if readsChild(family,resource.data.childId);
+        allow create: if ownDevice(family,request.resource.data.deviceId)
+          && child(family,request.resource.data.childId) && validEvent(request.resource.data);
+        allow update: if ownDevice(family,request.resource.data.deviceId)
+          && child(family,request.resource.data.childId) && request.resource.data == resource.data;
+        allow delete: if false;
+      }
+      match /{document=**} { allow read, write: if false; }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

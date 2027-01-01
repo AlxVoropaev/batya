@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><title>Вымышленный дневник</title>
+<script>fetch('https://invalid.example/should-never-run')</script></head><body>
+<input type="hidden" name="session" value="fixture-session-not-exported">
+<div class="diary_day" data-date="2001-02-05">
+  <h2>Понедельник, 05.02.2001</h2>
+  <div class="diary_row-content" data-id="lesson-math-demo">
+    <span class="diary_subject">Математика</span>
+    <div class="diary_task">Сложи 1/6 и 1/3. Объясни первый шаг.
+      <a href="https://school.example/practice.pdf">Тренировка.pdf</a>
+      <a href="https://school.example/private.pdf?token=fixture-secret">Защищённое вложение</a>
+      <img src="https://invalid.example/never-load.jpg" onerror="fetch('/never')">
+    </div>
+  </div>
+  <div class="diary_row-content"><span class="diary_subject">Физкультура</span><div class="diary_task">Не задано</div></div>
+</div>
+<div class="diary_day" data-date="2001-02-06">
+  <h2>Вторник, 06.02.2001</h2>
+  <div class="diary_row-content" data-id="lesson-read-demo">
+    <span class="diary_subject">Чтение</span>
+    <div class="diary_task">Прочитай вымышленный рассказ о саде. Почему герои посадили яблоню?</div>
+  </div>
+</div></body></html>

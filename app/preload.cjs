@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('batya', {
   status: () => ipcRenderer.invoke('status'),
   microphone: enabled => ipcRenderer.invoke('microphone', enabled),
   transcribe: bytes => ipcRenderer.invoke('transcribe', bytes),
+  planEnabled: () => ipcRenderer.invoke('plan-enabled'),
+  listPlan: () => ipcRenderer.invoke('plan-list'),
   setKey: key => ipcRenderer.invoke('set-key', key),
   ask: data => ipcRenderer.invoke('ask', data),
   stop: () => ipcRenderer.invoke('stop')

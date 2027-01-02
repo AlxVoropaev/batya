@@ -66,7 +66,7 @@ function copyChecked(source, destination, options) {
   let directory
   try {
     const result = inspect(db, options)
-    directory = fs.mkdtempSync(path.join(path.dirname(destinationPath), '.batya-backup-'))
+    directory = fs.mkdtempSync(path.join(path.dirname(destinationPath), '.klodik-backup-'))
     fs.chmodSync(directory, 0o700)
     const temporary = path.join(directory, 'checked.sqlite')
     fs.closeSync(fs.openSync(temporary, 'wx', 0o600))

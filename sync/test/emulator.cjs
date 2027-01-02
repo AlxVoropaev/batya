@@ -11,7 +11,7 @@ const { createServiceSync } = require('../service-sync.cjs')
 const { openStore } = require('../../service/store.cjs')
 const { publishStoredScreenTime } = require('../screen-time.cjs')
 
-const projectId = 'demo-batya-local'
+const projectId = 'demo-klodik-local'
 const password = 'ExampleTest2027!'
 async function provision(email) {
   const response = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-local-key', {
@@ -42,7 +42,7 @@ test('two closed sessions exchange one assignment and result through the local e
     body: JSON.stringify({ fields: { role: { stringValue: 'parent' }, active: { booleanValue: true }, deviceId: { nullValue: null } } })
   })
   assert.equal(initial.status, 200, 'Firestore emulator must be running with test provisioning enabled')
-  const path = mkdtempSync(join(tmpdir(), 'batya-sync-emulator-'))
+  const path = mkdtempSync(join(tmpdir(), 'klodik-sync-emulator-'))
   t.after(() => rmSync(path, { recursive: true, force: true }))
   const parentPath = join(path, 'parent.db'), servicePath = join(path, 'service.db')
   let parent = createEmulatorClient({ familyId }), service

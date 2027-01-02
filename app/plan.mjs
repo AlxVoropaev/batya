@@ -64,7 +64,7 @@ export function setupPlan({ open, notice, getReadingDraft, saveReadingDraft, sub
     $('#refreshPlan').disabled = true
     $('#planState').textContent = 'Обновляю задания…'
     try {
-      const items = await window.batya.listPlan()
+      const items = await window.klodik.listPlan()
       if (request !== sequence) return false
       if (!Array.isArray(items)) throw Error()
       list = items.filter(item => !item.cancelled)
@@ -138,7 +138,7 @@ export function setupPlan({ open, notice, getReadingDraft, saveReadingDraft, sub
   }
 
   const ready = Promise.resolve().then(async () => {
-    enabled = typeof window.batya.planEnabled === 'function' && await window.batya.planEnabled() === true
+    enabled = typeof window.klodik.planEnabled === 'function' && await window.klodik.planEnabled() === true
     $('#planButton').hidden = !enabled
     return enabled
   }).catch(() => false)

@@ -61,7 +61,7 @@ test('query secrets, credentials and executable URLs never enter attachment meta
 })
 
 test('CLI export and import reproduce a week in SQLite and are idempotent', t => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-mojo-html-'))
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-mojo-html-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
   const output = path.join(directory, 'week.json')
   const database = path.join(directory, 'plan.sqlite')

@@ -6,7 +6,7 @@ const path = require('node:path')
 const { openAnki, studyDay } = require('../integrations/anki/adapter.cjs')
 
 function fixture(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-anki-'))
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-anki-'))
   const state = { time: new Date('2027-01-01T10:00:00.000Z'), due: [101, 102], relearning: [], rated: [], history: {}, dueCount: 2, fail: false, decks: { English: 1 } }
   const calls = []
   const fetchImpl = async (url, options) => {

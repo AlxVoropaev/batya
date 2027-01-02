@@ -3,8 +3,8 @@ const path = require('node:path')
 const { subjects } = require('./subjects.mjs')
 
 const defaultModel = 'gpt-6.2-sol'
-const instructions = fs.readFileSync(path.join(__dirname, 'BATYA.md'), 'utf8').trim()
-if (!instructions) throw Error('BATYA.md is empty')
+const instructions = fs.readFileSync(path.join(__dirname, 'KLODIK.md'), 'utf8').trim()
+if (!instructions) throw Error('KLODIK.md is empty')
 
 function requestBody({ subject, messages }, model = defaultModel) {
   if (typeof subject !== 'string' || subject.length > 40 ||

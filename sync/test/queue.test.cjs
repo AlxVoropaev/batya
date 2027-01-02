@@ -11,7 +11,7 @@ const { createEmulatorClient } = require('../client.cjs')
 const assignment = (v = 1, cancelled = false) => ({ id: 'read-01', childId: 'demo-child', source: 'parent', version: v, title: 'Прочитай рассказ', text: 'Прочитай первую страницу и объясни поступок героя.', dueAt: null, cancelled })
 const progress = (outcome = 'received', v = 1, n = 0) => ({ assignmentId: 'read-01', childId: 'demo-child', deviceId: 'demo-laptop', version: v, attemptNo: n, outcome })
 function fixture(t) {
-  const path = mkdtempSync(join(tmpdir(), 'batya-sync-'))
+  const path = mkdtempSync(join(tmpdir(), 'klodik-sync-'))
   t.after(() => rmSync(path, { recursive: true, force: true }))
   return path
 }

@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, session, Menu } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
-const os = require('node:os')
+const { supportDir } = require('../sync/cloud.cjs')
 const { createHash } = require('node:crypto')
 const { pathToFileURL } = require('node:url')
 const { createController } = require('./controller.cjs')
@@ -24,16 +24,15 @@ function start({ backendFactory = desktopBackend, profile, model } = {}) {
   if (backendFactory === desktopBackend) {
     const { cloudDir, readIdentity } = require('../sync/cloud.cjs')
     // A Finder launch can use only the separately provisioned test profile.
-    const project = app.isPackaged ? 'batya-test-6f738375' : process.env.BATYA_CLOUD_PROJECT
+    const project = app.isPackaged ? 'batya-test-6f738375' : process.env.KLODIK_CLOUD_PROJECT
     if (project && (!app.isPackaged || fs.existsSync(path.join(cloudDir(project), 'parent.json')))) {
       cloud = readIdentity('parent', project)
     }
   }
-  const name = cloud ? 'batya-admin-cloud-' + cloud.projectId : 'batya-admin-local'
-  const data = profile || path.join(os.homedir(), 'Library', 'Application Support', name)
+  const data = profile || supportDir(cloud ? 'admin-cloud-' + cloud.projectId : 'admin-local')
   fs.mkdirSync(data, { recursive: true, mode: 0o700 })
   app.setPath('userData', data)
-  app.setName('Батя · Админка')
+  app.setName('Клодик · Админка')
   const page = path.join(__dirname, 'index.html')
   const pageURL = pathToFileURL(page).href
   let window, controller

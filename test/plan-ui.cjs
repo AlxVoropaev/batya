@@ -5,15 +5,15 @@ const path = require('node:path')
 const { _electron } = require('playwright')
 
 async function testPlan() {
-  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'batya-plan-ui-'))
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'klodik-plan-ui-'))
   let app
   const errors = []
-  const artifacts = process.env.BATYA_UI_ARTIFACTS
+  const artifacts = process.env.KLODIK_UI_ARTIFACTS
   if (artifacts) await fs.mkdir(artifacts, { recursive: true })
   try {
     app = await _electron.launch({
       args: ['--user-data-dir=' + profile, '.'],
-      env: { ...process.env, BATYA_PLAN_DEMO: '', BATYA_PLAN_SYNC: '', BATYA_SERVICE: '', OPENAI_API_KEY: '' }
+      env: { ...process.env, KLODIK_PLAN_DEMO: '', KLODIK_PLAN_SYNC: '', KLODIK_SERVICE: '', OPENAI_API_KEY: '' }
     })
     const page = await app.firstWindow()
     page.setDefaultTimeout(7000)
@@ -96,7 +96,7 @@ async function testPlan() {
     await page.click('#settings')
     await page.waitForSelector('#prefs[open]')
     assert.equal(await page.locator('#key').isVisible(), false)
-    assert.match(await page.textContent('#state'), /служба Бати/)
+    assert.match(await page.textContent('#state'), /служба Клодика/)
     await page.press('#prefs', 'Escape')
     await page.click('#planButton')
     await page.locator('#planList').getByRole('button', { name: /Чтение у реки/ }).click()
@@ -127,7 +127,7 @@ async function testPlan() {
     await app.close()
     app = await _electron.launch({
       args: ['--user-data-dir=' + profile, '.'],
-      env: { ...process.env, BATYA_PLAN_DEMO: '1', BATYA_PLAN_SYNC: '', OPENAI_API_KEY: '', BATYA_MOCK: '' }
+      env: { ...process.env, KLODIK_PLAN_DEMO: '1', KLODIK_PLAN_SYNC: '', OPENAI_API_KEY: '', KLODIK_MOCK: '' }
     })
     const demo = await app.firstWindow()
     demo.setDefaultTimeout(7000)
@@ -158,7 +158,7 @@ async function testPlan() {
     await app.close()
     app = await _electron.launch({
       args: ['--user-data-dir=' + profile, '.'],
-      env: { ...process.env, BATYA_PLAN_DEMO: '1', BATYA_PLAN_SYNC: '', OPENAI_API_KEY: '', BATYA_MOCK: '' }
+      env: { ...process.env, KLODIK_PLAN_DEMO: '1', KLODIK_PLAN_SYNC: '', OPENAI_API_KEY: '', KLODIK_MOCK: '' }
     })
     const restored = await app.firstWindow()
     restored.setDefaultTimeout(7000)

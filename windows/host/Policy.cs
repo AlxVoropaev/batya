@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Runtime.CompilerServices;
 
-namespace Batya.Windows;
+namespace Klodik.Windows;
 
 public sealed record Request(string Id, string Operation, JsonElement Payload);
 

@@ -84,7 +84,7 @@ export function setupVoice({ question, notice, settings, busy }) {
     session.stream?.getTracks().forEach(track => track.stop())
     if (session.requesting) {
       session.requesting = false
-      window.batya.microphone(false)
+      window.klodik.microphone(false)
     }
   }
 
@@ -92,7 +92,7 @@ export function setupVoice({ question, notice, settings, busy }) {
     if (!current) return
     const session = current
     current = null
-    if (session.uploading) window.batya.stop()
+    if (session.uploading) window.klodik.stop()
     release(session)
     bar.hidden = true
     delete bar.dataset.stage
@@ -109,7 +109,7 @@ export function setupVoice({ question, notice, settings, busy }) {
       const bytes = new Uint8Array(await session.blob.arrayBuffer())
       if (current !== session) return
       session.uploading = true
-      const result = await window.batya.transcribe(bytes)
+      const result = await window.klodik.transcribe(bytes)
       session.uploading = false
       if (current !== session) return
       if (result.error) {
@@ -128,28 +128,28 @@ export function setupVoice({ question, notice, settings, busy }) {
 
   async function start() {
     if (current) return
-    if (busy()) return notice('Дождись ответа Бати, чтобы начать диктовку.')
+    if (busy()) return notice('Дождись ответа Клодика, чтобы начать диктовку.')
     const session = {}
     current = session
     stage('starting', 'Включаю микрофон…')
     cancel.focus()
     try {
-      const status = await window.batya.status()
+      const status = await window.klodik.status()
       if (session !== current) return
       if (status === 'missing') {
         close()
         return settings('Для голосового ввода попроси взрослого добавить ключ OpenAI.')
       }
-      if (status === 'unavailable-service') return close('Служба Бати пока недоступна.')
+      if (status === 'unavailable-service') return close('Служба Клодика пока недоступна.')
       session.requesting = true
-      const allowed = await window.batya.microphone(true)
+      const allowed = await window.klodik.microphone(true)
       if (session !== current) return
       if (!allowed) return close('Не удалось включить микрофон.')
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false })
       if (session !== current) return stream.getTracks().forEach(track => track.stop())
       session.stream = stream
       session.requesting = false
-      window.batya.microphone(false)
+      window.klodik.microphone(false)
       const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 })
       session.recorder = recorder
       const chunks = []

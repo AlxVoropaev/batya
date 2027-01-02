@@ -149,7 +149,7 @@ export function setupScanner(attach, pickFile) {
       listCameras(current, stream.getVideoTracks()[0].getSettings().deviceId).catch(() => { cameras.hidden = true })
     } catch (error) {
       if (current !== generation) return
-      const settings = window.batya.mac ? 'Настройки системы → Конфиденциальность и безопасность → Камера' :
+      const settings = window.klodik.mac ? 'Настройки системы → Конфиденциальность и безопасность → Камера' :
         'Параметры → Конфиденциальность и безопасность → Камера'
       const messages = {
         NotAllowedError: 'Нет доступа к камере. Проверь разрешения в системе. ' + settings + '.',

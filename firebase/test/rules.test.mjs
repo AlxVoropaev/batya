@@ -6,7 +6,7 @@ import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, dele
 
 setLogLevel('silent')
 
-const projectId = 'demo-batya-local'
+const projectId = 'demo-klodik-local'
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8080' ||
   process.env.FIREBASE_AUTH_EMULATOR_HOST !== '127.0.0.1:9099') {
   throw new Error('Tests require the dedicated loopback Auth and Firestore emulators')

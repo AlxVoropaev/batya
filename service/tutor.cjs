@@ -3,7 +3,7 @@ const { ask, requestBody, defaultModel } = require('../app/tutor.cjs')
 
 const maxOutputTokens = 1200
 
-// Keep the trusted policy from BATYA.md. Both the imported exercise and the
+// Keep the trusted policy from KLODIK.md. Both the imported exercise and the
 // pupil's attempt are user content. Neither one can choose its own outcome.
 function checkBody(data, task, model) {
   const body = requestBody(data, model)

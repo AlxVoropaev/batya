@@ -9,7 +9,7 @@ const { backupStore, restoreStore } = require('../service/backup.cjs')
 
 const options = { childId: 'demo-child', deviceId: 'demo-device', serviceStopped: true }
 function fixture(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-backup-test-'))
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-backup-test-'))
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
   const source = path.join(directory, 'source.sqlite')
   const destination = path.join(directory, 'backup.sqlite')
@@ -45,7 +45,7 @@ test('checked backup and restore preserve plan, attempts, unsent queue and reque
     assert.equal(fs.statSync(f.destination).mode & 0o777, 0o600)
     assert.equal(fs.statSync(f.restored).mode & 0o777, 0o600)
   }
-  assert.ok(fs.readdirSync(f.directory).every(name => !name.startsWith('.batya-backup-')))
+  assert.ok(fs.readdirSync(f.directory).every(name => !name.startsWith('.klodik-backup-')))
 })
 
 test('copy requires a stopped-service assertion and the expected database identity', t => {
@@ -63,7 +63,7 @@ test('restore rejects corruption without creating a destination', t => {
   fs.writeFileSync(f.destination, Buffer.from('not a SQLite database'))
   assert.throws(() => restoreStore(f.destination, f.restored, options))
   assert.equal(fs.existsSync(f.restored), false)
-  assert.ok(fs.readdirSync(f.directory).every(name => !name.startsWith('.batya-backup-')))
+  assert.ok(fs.readdirSync(f.directory).every(name => !name.startsWith('.klodik-backup-')))
 })
 
 test('existing files and a source path cannot be overwritten', t => {

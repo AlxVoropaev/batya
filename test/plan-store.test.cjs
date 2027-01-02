@@ -9,7 +9,7 @@ const { openStore } = require('../service/store.cjs')
 const identity = { childId: 'demo-child', deviceId: 'demo-device' }
 const assignment = (changes = {}) => ({ id: 'read-page', childId: identity.childId, source: 'parent', version: 1, title: 'Прочитай рассказ', text: 'Прочитай вымышленный рассказ и найди главную мысль.', dueAt: null, cancelled: false, ...changes })
 function fixture(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-store-'))
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-store-'))
   const filename = path.join(directory, 'service.sqlite')
   const opened = new Set()
   t.after(() => {

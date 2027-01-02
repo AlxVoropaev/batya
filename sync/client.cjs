@@ -20,12 +20,12 @@ function endpoint(port) {
 }
 
 // A production endpoint cannot be selected accidentally by a desktop client.
-function createEmulatorClient({ projectId = 'demo-batya-local', familyId, authPort = 9099, firestorePort = 8080, appName = randomUUID() }) {
+function createEmulatorClient({ projectId = 'demo-klodik-local', familyId, authPort = 9099, firestorePort = 8080, appName = randomUUID() }) {
   if (!/^demo-[a-z0-9-]+$/.test(projectId)) throw new TypeError('Only demo emulator projects are supported')
   id(familyId)
   endpoint(authPort)
   endpoint(firestorePort)
-  return openClient({ projectId, apiKey: 'demo-local-key', appId: 'demo-batya-app' },
+  return openClient({ projectId, apiKey: 'demo-local-key', appId: 'demo-klodik-app' },
     familyId, appName, { authPort, firestorePort })
 }
 

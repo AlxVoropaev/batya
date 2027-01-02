@@ -17,11 +17,11 @@ function fixturePE() {
   return binary
 }
 function setup() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-bundle-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-bundle-'))
   const hostDir = path.join(dir, 'host')
   fs.mkdirSync(hostDir)
-  fs.writeFileSync(path.join(hostDir, 'Batya.Service.exe'), fixturePE())
-  for (const file of ['Batya.Service.runtimeconfig.json', 'Batya.Service.deps.json']) fs.writeFileSync(path.join(hostDir, file), '{}')
+  fs.writeFileSync(path.join(hostDir, 'Klodik.Service.exe'), fixturePE())
+  for (const file of ['Klodik.Service.runtimeconfig.json', 'Klodik.Service.deps.json']) fs.writeFileSync(path.join(hostDir, file), '{}')
   const nodeExe = path.join(dir, 'node.exe')
   fs.writeFileSync(nodeExe, fixturePE())
   return { dir, hostDir, nodeExe, output: path.join(dir, 'bundle') }
@@ -30,7 +30,7 @@ test('bundle is complete for the real worker and rejects unsafe input', () => {
   const input = setup()
   try {
     const runtime = collectRuntime().map(file => file.split(path.sep).join('/'))
-    for (const file of ['service/worker.cjs', 'service/store.cjs', 'service/tutor.cjs', 'app/tutor.cjs', 'app/subjects.mjs', 'app/BATYA.md']) assert.ok(runtime.includes(file), file)
+    for (const file of ['service/worker.cjs', 'service/store.cjs', 'service/tutor.cjs', 'app/tutor.cjs', 'app/subjects.mjs', 'app/KLODIK.md']) assert.ok(runtime.includes(file), file)
     assert.throws(() => buildBundle({ ...input, nodeSha256: '0'.repeat(64) }), /hash mismatch/)
     const result = buildBundle(input)
     assert.equal(result.target, 'win-x64')
@@ -42,7 +42,7 @@ test('bundle is complete for the real worker and rejects unsafe input', () => {
     const request = id => JSON.stringify({ id, callerSid: 'S-1-5-21-1-2-3-1001', childId: 'student', operation: 'plan.list', payload: {} }) + '\n'
     const run = spawnSync(process.execPath, [path.join(input.output, 'service/worker.cjs')], {
       input: request('one') + request('two'), encoding: 'utf8', timeout: 10000,
-      env: { ...process.env, BATYA_DATA_DIR: data, BATYA_DEVICE_ID: 'laptop', BATYA_CHILD_ID: 'student', BATYA_DAILY_REQUEST_LIMIT: '5', BATYA_OPENAI_KEY_FILE: path.join(input.dir, 'not-a-key') }
+      env: { ...process.env, KLODIK_DATA_DIR: data, KLODIK_DEVICE_ID: 'laptop', KLODIK_CHILD_ID: 'student', KLODIK_DAILY_REQUEST_LIMIT: '5', KLODIK_OPENAI_KEY_FILE: path.join(input.dir, 'not-a-key') }
     })
     assert.equal(run.status, 0, run.stderr)
     const replies = run.stdout.trim().split('\n').map(line => JSON.parse(line))

@@ -6,6 +6,12 @@ const { ask } = require('./tutor.cjs')
 const { transcribe, isRecording } = require('./transcribe.cjs')
 const { createUpdates } = require('./updates.cjs')
 const { watchLid, stopLid } = require('./lid.cjs')
+
+// Keep existing chats and settings in place. Never override an explicit test profile.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const previous = path.join(app.getPath('appData'), 'Батя')
+  if (require('node:fs').existsSync(previous)) app.setPath('userData', previous)
+}
 const plan = require('./plan-client.cjs').connectPlan(app)
 
 const page = path.join(__dirname, 'index.html')
@@ -73,7 +79,7 @@ async function request(operation, data) {
       }, { once: true })
       if (operation === 'transcribe') data = Buffer.from(data).toString('base64')
       return await plan.request(operation, { requestId, data }).catch(() => ({
-        error: 'Служба Бати недоступна. Когда связь появится, повтори отправку.'
+        error: 'Служба Клодика недоступна. Когда связь появится, повтори отправку.'
       }))
     }
     const key = envKey || (await safeStorage.decryptStringAsync(await fs.readFile(keyFile))).result
@@ -118,7 +124,7 @@ app.whenReady().then(() => {
     installable, status => window?.webContents.send('update-status', status))
   handle('updates', () => updates.status())
   handle('check-updates', () => { updates.check() })
-  handle('open-release', () => shell.openExternal('https://github.com/AlxVoropaev/batya/releases/latest'))
+  handle('open-release', () => shell.openExternal('https://github.com/AlxVoropaev/klodik/releases/latest'))
   function localMedia(contents, permission, details) {
     return permission === 'media' && contents === window?.webContents &&
       details.isMainFrame && details.requestingUrl === pageUrl

@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using Batya.Windows;
+using Klodik.Windows;
 int count = 0;
 void Assert(bool value) { if (!value) throw new Exception("Assertion failed"); count++; }
 void Deny(string json) { try { Policy.Parse(json); throw new Exception("Accepted unsafe request"); } catch (Exception e) when (e is System.Text.Json.JsonException or InvalidDataException or InvalidOperationException) { count++; } }
@@ -28,7 +28,7 @@ using (var over = new StreamReader(new MemoryStream(Encoding.UTF8.GetBytes(new s
     try { await Policy.ReadLine(over, CancellationToken.None); throw new Exception("Accepted oversized line"); }
     catch (InvalidDataException) { count++; }
 }
-var node = Environment.GetEnvironmentVariable("BATYA_TEST_NODE");
+var node = Environment.GetEnvironmentVariable("KLODIK_TEST_NODE");
 if (node is not null)
 {
     var fixture = Path.GetFullPath("windows/test/mock-worker.cjs");

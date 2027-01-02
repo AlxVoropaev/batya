@@ -1,8 +1,8 @@
-# Батя
+# Клодик
 
 Помощник Саньку с домашними заданиями на Windows и macOS. Можно написать вопрос или приложить фото, попросить подсказку, объяснение темы или проверку решения.
 
-[Скачать последнюю версию](https://github.com/AlxVoropaev/batya/releases/latest) · [Установка и настройка](docs/chat.md)
+[Скачать последнюю версию](https://github.com/AlxVoropaev/klodik/releases/latest) · [Установка и настройка](docs/chat.md)
 
 ## Запуск из исходников
 
@@ -23,7 +23,7 @@ npm start
 После установки зависимостей из корня проекта доступна автономная демонстрация. Она открывает отдельный профиль. Ключ OpenAI, Firebase и вход Microsoft не нужны.
 
 ```sh
-BATYA_PLAN_DEMO=1 npm start
+KLODIK_PLAN_DEMO=1 npm start
 ```
 
 Открой «Мои задания». В «Половине пути» попробуй ответить «18 км», затем объяснить, что 18 нужно разделить на 2 и останется 9 км. В «Чтении у реки» нужно пересказать текст и ответить на оба вопроса. Проверка имитируется только для этих примеров.
@@ -35,13 +35,13 @@ BATYA_PLAN_DEMO=1 npm start
 Открой админку и нажми «Войти в тестовую семью».
 
 ```sh
-BATYA_CLOUD_PROJECT=batya-test-6f738375 npm exec -- electron admin/main.cjs
+KLODIK_CLOUD_PROJECT=batya-test-6f738375 npm exec -- electron admin/main.cjs
 ```
 
 Детское окно запускается отдельно. Нажми «Мои задания» и «Обновить» после подключения.
 
 ```sh
-BATYA_CLOUD_PROJECT=batya-test-6f738375 BATYA_PLAN_DEMO=1 BATYA_PLAN_SYNC=1 npm start
+KLODIK_CLOUD_PROJECT=batya-test-6f738375 KLODIK_PLAN_DEMO=1 KLODIK_PLAN_SYNC=1 npm start
 ```
 
 Для повторения автоматической проверки закрой оба окна и выполни `node test/plan-sync-ui.cjs --cloud batya-test-6f738375`. Каждый запуск добавит в облако два вымышленных задания и их результаты.
@@ -67,7 +67,7 @@ npm exec -- electron admin/main.cjs
 Создай задание через «Пример “Половина пути”», дождись «Отправлено» и закрой админку. Запусти детское окно из корня проекта.
 
 ```sh
-BATYA_PLAN_DEMO=1 BATYA_PLAN_SYNC=1 npm start
+KLODIK_PLAN_DEMO=1 KLODIK_PLAN_SYNC=1 npm start
 ```
 
 Открой список и нажми «Обновить». После решения дождись отправки, закрой детское приложение через ⌘Q и снова запусти админку. Эмуляторы хранят данные в памяти до остановки. Если запустить их заново, нужно повторить подготовку семьи. Демо использует вымышленные показания двух профилей. Для настоящего ноутбука ещё нужны [проверка службы Windows](windows/README.md) и её подключение к Firebase.
@@ -94,7 +94,7 @@ npm run build:win
 
 Тест интерфейса открывает Electron в отдельном профиле и имитирует OpenAI. В `dist/` появятся отдельные DMG и ZIP для Mac с Intel (x64) и Apple Silicon (arm64), а также установщик для Windows x64. Для сборки Mac нужна macOS. [Выпуск релиза и обновления](docs/releases.md).
 
-Для родителя скачай **Batya-Admin** из [релиза](https://github.com/AlxVoropaev/batya/releases/latest). Локальная сборка создаёт два DMG в `dist/admin/`. [Установка и вход в админку](admin/README.md).
+Для родителя скачай **Klodik-Admin** из [релиза](https://github.com/AlxVoropaev/klodik/releases/latest). Локальная сборка создаёт два DMG в `dist/admin/`. [Установка и вход в админку](admin/README.md).
 
 Для разбора сохранённого HTML из [Mojo](docs/mojo.md) потребуется Python 3. Табличный формат TSV обрабатывает Node.js.
 

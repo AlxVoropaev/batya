@@ -5,18 +5,18 @@ using System.ServiceProcess;
 using System.Text;
 using System.Text.Json;
 
-namespace Batya.Windows;
+namespace Klodik.Windows;
 
-public sealed class BatyaService : ServiceBase
+public sealed class KlodikService : ServiceBase
 {
-    public const string PipeName = "Batya.v1";
+    public const string PipeName = "Klodik.v1";
     private readonly Config cfg;
     private readonly CancellationTokenSource stop = new();
     private Worker? worker;
     private Task? listener;
     private readonly List<Task> clients = [];
     private readonly SemaphoreSlim capacity = new(12);
-    public BatyaService(Config cfg) { this.cfg = cfg; ServiceName = "Batya"; CanStop = true; AutoLog = false; }
+    public KlodikService(Config cfg) { this.cfg = cfg; ServiceName = "Klodik"; CanStop = true; AutoLog = false; }
     protected override void OnStart(string[] args)
     {
         worker = new Worker(cfg);
@@ -86,9 +86,9 @@ public sealed class BatyaService : ServiceBase
         {
             if (args is ["--client"]) return await Client.Run();
             if (args is not ["--service", var config]) return 2;
-            ServiceBase.Run(new BatyaService(Config.Load(config)));
+            ServiceBase.Run(new KlodikService(Config.Load(config)));
             return 0;
         }
-        catch { Console.Error.WriteLine("Батя недоступен. Проверь службу и установку."); return 1; }
+        catch { Console.Error.WriteLine("Клодик недоступен. Проверь службу и установку."); return 1; }
     }
 }

@@ -6,10 +6,17 @@ const os = require('node:os')
 const path = require('node:path')
 const { identifier } = require('../service/model.cjs')
 
+// Keep the existing SQLite queues and attempt counters in the original profile.
+function supportDir(suffix, ...parts) {
+  const root = path.join(os.homedir(), 'Library', 'Application Support')
+  const previous = path.join(root, 'batya-' + suffix, ...parts)
+  return fs.existsSync(previous) ? previous : path.join(root, 'klodik-' + suffix, ...parts)
+}
+
 function cloudDir(projectId) {
   if (typeof projectId !== 'string' || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId) ||
       projectId.startsWith('demo-')) throw Error('Invalid cloud test project')
-  return path.join(os.homedir(), 'Library', 'Application Support', 'batya-cloud-test', projectId)
+  return supportDir('cloud-test', projectId)
 }
 
 // A cloud device has one durable attempt counter across temporary Electron
@@ -18,7 +25,7 @@ function planDirectory({ projectId, familyId, deviceId }) {
   return path.join(cloudDir(projectId), identifier(familyId), identifier(deviceId))
 }
 
-function readIdentity(role, projectId = process.env.BATYA_CLOUD_PROJECT) {
+function readIdentity(role, projectId = process.env.KLODIK_CLOUD_PROJECT) {
   if (!['parent', 'service'].includes(role)) throw Error('Invalid test role')
   const dir = cloudDir(projectId)
   const file = path.join(dir, role + '.json')
@@ -31,4 +38,4 @@ function readIdentity(role, projectId = process.env.BATYA_CLOUD_PROJECT) {
   for (const id of [config.familyId, config.deviceId, config.childId]) identifier(id)
   return config
 }
-module.exports = { cloudDir, planDirectory, readIdentity }
+module.exports = { supportDir, cloudDir, planDirectory, readIdentity }

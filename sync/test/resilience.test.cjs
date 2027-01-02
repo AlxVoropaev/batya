@@ -10,7 +10,7 @@ const { createServiceSync } = require('../service-sync.cjs')
 const assignment = (id = 'reading', version = 1) => ({ id, childId: 'demo-child', source: 'parent', version, title: 'Прочитай рассказ', text: 'Объясни поступок героя.', dueAt: null, cancelled: false })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 function fixture(t) {
-  const path = mkdtempSync(join(tmpdir(), 'batya-sync-resilience-'))
+  const path = mkdtempSync(join(tmpdir(), 'klodik-sync-resilience-'))
   const store = openStore(join(path, 'service.db'), { childId: 'demo-child', deviceId: 'demo-laptop' })
   t.after(() => { store.close(); rmSync(path, { recursive: true, force: true }) })
   return store

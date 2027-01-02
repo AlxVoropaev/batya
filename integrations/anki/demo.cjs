@@ -5,7 +5,7 @@ const { openAnki } = require('./adapter.cjs')
 
 // Every response is synthetic. The demo never opens a network connection.
 async function main() {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-anki-demo-'))
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-anki-demo-'))
   let state = 'before'
   const now = new Date('2027-01-01T10:00:00.000Z')
   const adapter = openAnki({ database: path.join(directory, 'anki.sqlite'), childId: 'demo-child', deckName: 'Demo English', dayStartHour: 4, now: () => now,

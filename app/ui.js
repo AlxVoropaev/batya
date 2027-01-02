@@ -53,19 +53,21 @@ const plan = setupPlan({
   },
   submitReading: text => {
     voice.cancel()
-    if (pending) return notice('Дождись ответа Бати. Пересказ и ответы сохранены.')
+    if (pending) return notice('Дождись ответа Клодика. Пересказ и ответы сохранены.')
     question.value = text
     saveDraft()
     submit()
   }
 })
 
-const db = new Promise((resolve, reject) => {
-  const open = indexedDB.open('batya', 1)
+// Reuse the chat database of an existing profile without copying private messages.
+const db = indexedDB.databases().then(databases => new Promise((resolve, reject) => {
+  const name = databases.some(db => db.name === 'batya') ? 'batya' : 'klodik'
+  const open = indexedDB.open(name, 1)
   open.onupgradeneeded = () => open.result.createObjectStore('chats', { keyPath: 'id' })
   open.onsuccess = () => resolve(open.result)
   open.onerror = reject
-})
+}))
 async function store(method, arg) {
   const connection = await db
   return new Promise((resolve, reject) => {
@@ -103,7 +105,7 @@ function listChats() {
         $('#confirm').onclick = async () => {
           // Ignore late replies while the delete transaction is pending.
           if (!chats.delete(item.id)) return
-          if (item === pending) window.batya.stop()
+          if (item === pending) window.klodik.stop()
           try {
             await store('delete', item.id)
           } catch {
@@ -163,7 +165,7 @@ function showChat(item) {
   if (item === chat) return
   voice.cancel()
   saveDraft()
-  if (isBusy() && chat.temporary) window.batya.stop()
+  if (isBusy() && chat.temporary) window.klodik.stop()
   chat = item
   temp.setAttribute('aria-pressed', String(chat.temporary))
   question.value = chat.draft?.text || ''
@@ -196,7 +198,7 @@ function render(error) {
     } else {
       const avatar = new Image()
       avatar.src = 'cat.svg'
-      avatar.alt = 'Батя'
+      avatar.alt = 'Клодик'
       const body = element('div')
       renderAnswer(body, message.text)
       if (error && message === entries.at(-1)) {
@@ -223,15 +225,15 @@ function render(error) {
 
 async function submit(retry = false) {
   if (voice.active()) return
-  if (isBusy()) return window.batya.stop()
+  if (isBusy()) return window.klodik.stop()
   if (pending) return notice('В другом чате ещё готовится ответ')
   if (loadingPhoto) return notice('Дождись загрузки фото')
   const text = question.value.trim()
   if (!retry && !text && !photo) return question.focus()
   const item = chat
-  const status = await window.batya.status()
+  const status = await window.klodik.status()
   if (status === 'missing') return settings('Чтобы начать, попроси взрослого добавить ключ OpenAI. Черновик останется в чате.')
-  if (status === 'unavailable-service') return notice('Служба Бати пока недоступна. Черновик сохранён, попробуй чуть позже.')
+  if (status === 'unavailable-service') return notice('Служба Клодика пока недоступна. Черновик сохранён, попробуй чуть позже.')
   if (item.assignment && !await plan.validate(item.assignment)) return
   if (pending || item !== chat || voice.active()) return
   if (!retry) {
@@ -251,7 +253,7 @@ async function submit(retry = false) {
   try {
     const attempt = item.messages.at(-1)
     if (item.assignment && !attempt.attemptId) attempt.attemptId = crypto.randomUUID()
-    result = await window.batya.ask({ subject: item.subject, messages: item.messages.slice(-20), ...(item.assignment ? { assignment: { id: item.assignment.id, version: item.assignment.version, attemptId: attempt.attemptId } } : {}) })
+    result = await window.klodik.ask({ subject: item.subject, messages: item.messages.slice(-20), ...(item.assignment ? { assignment: { id: item.assignment.id, version: item.assignment.version, attemptId: attempt.attemptId } } : {}) })
   } catch {
     result = { error: 'Не удалось получить ответ.' }
   }
@@ -305,13 +307,13 @@ async function attach(file) {
 }
 
 async function settings(message) {
-  const status = await window.batya.status()
+  const status = await window.klodik.status()
   $('#state').textContent = message || {
     env: 'Ключ задан через OPENAI_API_KEY.',
     saved: 'Ключ сохранён на устройстве. Введи новый для замены.',
-    missing: 'Добавь ключ для ответов Бати. Он сохранится на этом устройстве.',
-    service: 'Ответы готовит служба Бати. Настройки подключения доступны взрослому.',
-    'unavailable-service': 'Служба Бати пока недоступна. Настройки подключения доступны взрослому.'
+    missing: 'Добавь ключ для ответов Клодика. Он сохранится на этом устройстве.',
+    service: 'Ответы готовит служба Клодика. Настройки подключения доступны взрослому.',
+    'unavailable-service': 'Служба Клодика пока недоступна. Настройки подключения доступны взрослому.'
   }[status]
   $('#key').value = ''
   $('#forget').hidden = status !== 'saved'
@@ -321,7 +323,7 @@ async function settings(message) {
 }
 async function setKey(value) {
   try {
-    const status = await window.batya.setKey(value)
+    const status = await window.klodik.setKey(value)
     if (status === 'invalid') {
       $('#state').textContent = 'Проверь ключ. Он должен начинаться с sk-'
       return
@@ -340,7 +342,7 @@ function theme(dark) {
   localStorage.theme = dark ? 'dark' : 'light'
 }
 
-document.body.classList.toggle('mac', window.batya.mac)
+document.body.classList.toggle('mac', window.klodik.mac)
 document.querySelectorAll('[data-icon]').forEach(node => node.prepend(icon(node.dataset.icon)))
 document.querySelectorAll('.dismiss').forEach(node => node.onclick = () => node.closest('dialog').close())
 $('#settings').title = 'Настройки'
@@ -357,15 +359,15 @@ function showUpdate({ state, version }) {
   }
   $('#updates').hidden = state === 'development'
   $('#newRelease').hidden = state !== 'manual'
-  $('#newRelease').onclick = () => window.batya.openRelease()
+  $('#newRelease').onclick = () => window.klodik.openRelease()
   $('#settings').classList.toggle('available', ['ready', 'manual'].includes(state))
   $('#updateStatus').textContent = descriptions[state] || ''
   $('#checkUpdates').hidden = ['checking', 'downloading', 'ready'].includes(state)
   $('#checkUpdates').textContent = state === 'manual' ? 'Открыть релиз' : 'Проверить обновления'
-  $('#checkUpdates').onclick = state === 'manual' ? () => window.batya.openRelease() : () => window.batya.checkUpdates()
+  $('#checkUpdates').onclick = state === 'manual' ? () => window.klodik.openRelease() : () => window.klodik.checkUpdates()
 }
-window.batya.onUpdate(showUpdate)
-window.batya.updates().then(showUpdate)
+window.klodik.onUpdate(showUpdate)
+window.klodik.updates().then(showUpdate)
 prefs.onclose = () => { $('#key').value = '' }
 $('#config').onsubmit = event => {
   event.preventDefault()
@@ -433,7 +435,7 @@ question.onkeydown = event => {
     if (!isBusy()) submit()
   }
 }
-$('kbd').textContent = window.batya.mac ? '⌘ K' : 'Ctrl K'
+$('kbd').textContent = window.klodik.mac ? '⌘ K' : 'Ctrl K'
 $('#find').onclick = () => {
   $('#query').value = ''
   $('#searchBox').showModal()

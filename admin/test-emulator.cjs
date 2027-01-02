@@ -7,20 +7,20 @@ const { _electron } = require('playwright')
 const { createEmulatorClient } = require('../sync/client.cjs')
 
 async function run() {
-  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'batya-admin-emulator-'))
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'klodik-admin-emulator-'))
   const title = 'Чтение ' + randomUUID().slice(0, 8)
   const service = createEmulatorClient({ familyId: 'demo-family' })
   let app
   try {
-    const executablePath = process.env.BATYA_ADMIN_EXECUTABLE
+    const executablePath = process.env.KLODIK_ADMIN_EXECUTABLE
     app = await _electron.launch({
       executablePath,
       args: executablePath ? [] : [path.join(__dirname, 'emulator-test-main.cjs')],
-      env: { ...process.env, HOME: profile, BATYA_CLOUD_PROJECT: '', BATYA_ADMIN_TEST_PROFILE: profile }
+      env: { ...process.env, HOME: profile, KLODIK_CLOUD_PROJECT: '', KLODIK_ADMIN_TEST_PROFILE: profile }
     })
     if (executablePath) {
       assert.equal(await app.evaluate(({ app }) => app.isPackaged), true)
-      assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), path.join(profile, 'Library/Application Support/batya-admin-local'))
+      assert.equal(await app.evaluate(({ app }) => app.getPath('userData')), path.join(profile, 'Library/Application Support/klodik-admin-local'))
     }
     const page = await app.firstWindow()
     page.setDefaultTimeout(10000)

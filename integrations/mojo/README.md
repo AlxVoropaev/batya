@@ -2,7 +2,7 @@
 
 Компонент превращает локально сохранённый недельный дневник HTML или вставленную таблицу TSV в JSON одного ребёнка, затем импортирует его в SQLite. При работе нет обращений к школе и чтения cookies. Примеры содержат только вымышленные задания.
 
-Нужен Node.js 22.13 или новее. Для HTML дополнительно нужен Python 3 со стандартным `html.parser`. Путь к нему можно задать через `BATYA_HTML_PYTHON`. Для TSV Python не требуется. Установка npm-зависимостей не нужна.
+Нужен Node.js 22.13 или новее. Для HTML дополнительно нужен Python 3 со стандартным `html.parser`. Путь к нему можно задать через `KLODIK_HTML_PYTHON`. Для TSV Python не требуется. Установка npm-зависимостей не нужна.
 
 Сначала посмотри, какие дни и колонки нашлись. Эта команда выводит только даты, заголовки и число строк.
 
@@ -13,8 +13,8 @@ node integrations/mojo/export-cli.cjs inspect integrations/mojo/fixtures/diary.h
 Затем выбери неделю, ребёнка и при необходимости один день. Для HTML с классами Mojo даты берутся из полных заголовков или `data-date`. Если дат нет, передай `--day-dates 2001-02-05,2001-02-06` в порядке найденных блоков.
 
 ```sh
-mkdir -p /private/tmp/batya-mojo-demo
-node integrations/mojo/export-cli.cjs export integrations/mojo/fixtures/diary.html /private/tmp/batya-mojo-demo/week.json --child demo-child --week 2001-02-05 --day 2001-02-05
+mkdir -p /private/tmp/klodik-mojo-demo
+node integrations/mojo/export-cli.cjs export integrations/mojo/fixtures/diary.html /private/tmp/klodik-mojo-demo/week.json --child demo-child --week 2001-02-05 --day 2001-02-05
 ```
 
 Для вставленной таблицы сохрани UTF-8 TSV с заголовками или передай её через stdin, указав `-` вместо входного файла. Обычная HTML-таблица тоже поддерживается. При неоднозначных заголовках укажи `--columns subject=0,task=1,date=2`. Если колонки даты нет, задай `--day YYYY-MM-DD`. При нескольких таблицах нужен `--table 0`. Номера таблиц и колонок начинаются с нуля, выбор строк `--select 1,3` — с единицы после фильтра даты.
@@ -24,7 +24,7 @@ node integrations/mojo/export-cli.cjs export integrations/mojo/fixtures/diary.ht
 После проверки импортируй JSON в отдельную локальную базу.
 
 ```sh
-node integrations/mojo/cli.cjs /private/tmp/batya-mojo-demo/week.json /private/tmp/batya-mojo-demo/plan.sqlite /private/tmp/batya-mojo-demo/import.json demo-device demo-child
+node integrations/mojo/cli.cjs /private/tmp/klodik-mojo-demo/week.json /private/tmp/klodik-mojo-demo/plan.sqlite /private/tmp/klodik-mojo-demo/import.json demo-device demo-child
 node --test test/plan-mojo.test.cjs integrations/mojo/test-export.cjs
 ```
 
@@ -32,7 +32,7 @@ node --test test/plan-mojo.test.cjs integrations/mojo/test-export.cjs
 
 Сохраняй постоянный `sourceId` при правке задания. Экспортёр использует ID строки страницы, если он есть. Иначе ID зависит от даты, предмета и номера урока этого предмета за день. При перестановке одинаковых предметов или переносе урока без исходного ID проверь соответствие со старым JSON. `lessonDate` — дата урока, `dueAt` — отдельный срок в UTC или `null`. Неделя начинается с понедельника. Отсутствие задания в новом файле не отменяет его. Для отмены передай ту же запись с `cancelled: true`.
 
-Правка текста, даты урока, срока или вложения увеличивает версию. Повторный импорт той же записи не меняет версию. Статус сдачи учителю хранится в `teacherSubmission` и не влияет на результат проверки «Батей». Изменение только этого статуса не сбрасывает проверку задания.
+Правка текста, даты урока, срока или вложения увеличивает версию. Повторный импорт той же записи не меняет версию. Статус сдачи учителю хранится в `teacherSubmission` и не влияет на результат проверки «Клодиком». Изменение только этого статуса не сбрасывает проверку задания.
 
 Перед записью в SQLite импортер сохраняет план обновления. Если процесс остановился между заданиями, следующий запуск повторяет ту же пачку с прежними ID и версиями, затем продолжает импорт. Задания `source: mojo` и их метаданные остаются локальными.
 

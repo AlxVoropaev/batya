@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
-contextBridge.exposeInMainWorld('batyaAdmin', {
+contextBridge.exposeInMainWorld('klodikAdmin', {
   snapshot: () => ipcRenderer.invoke('admin:snapshot'),
   signIn: input => ipcRenderer.invoke('admin:command', 'signIn', input),
   signOut: () => ipcRenderer.invoke('admin:command', 'signOut'),

@@ -1,7 +1,7 @@
 using System.Security.Principal;
 using System.Text.Json;
 
-namespace Batya.Windows;
+namespace Klodik.Windows;
 
 public sealed record Config(string NodePath, string WorkerPath, string DataDir, string DeviceId, string ChildId, string[] ChildSids, string OpenAIKeyFile, int DailyRequestLimit = 100, string? Model = null)
 {

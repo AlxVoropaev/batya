@@ -15,7 +15,7 @@ const { requireAuth } = require('../node_modules/firebase-tools/lib/requireAuth.
 const skipLog = { body: true, resBody: true, queryParams: true }
 let stage = 'project'
 async function main(projectId, appId) {
-  if (!/^batya-test-[a-z0-9-]+$/.test(projectId) || !/^1:[0-9]+:web:[a-f0-9]+$/.test(appId) ||
+  if (!/^(?:klodik-test-[a-z0-9-]+|batya-test-6f738375)$/.test(projectId) || !/^1:[0-9]+:web:[a-f0-9]+$/.test(appId) ||
       process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST) throw Error()
   const dir = cloudDir(projectId)
   stage = 'CLI sign-in'

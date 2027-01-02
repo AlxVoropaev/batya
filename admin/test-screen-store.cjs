@@ -71,7 +71,7 @@ test('a replacement device updates one profile instead of adding it twice', () =
 })
 
 test('screen values and successful sync time survive reopening the cache', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-screen-cache-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-screen-cache-'))
   const filename = path.join(dir, 'screen.sqlite')
   let store
   try {

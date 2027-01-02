@@ -4,10 +4,24 @@ const os = require('node:os')
 const path = require('node:path')
 const fs = require('node:fs')
 const { createCloudClient, createEmulatorClient } = require('../client.cjs')
-const { cloudDir, readIdentity } = require('../cloud.cjs')
+const { supportDir, cloudDir, readIdentity } = require('../cloud.cjs')
 
-const projectId = 'batya-test-fixture'
+const projectId = 'klodik-test-fixture'
 const web = { projectId, apiKey: 'example'.repeat(6), appId: '1:111:web:aaaa', familyId: 'sample' }
+
+test('existing profiles retain their queues while new ones use the new name', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-profile-'))
+  t.after(() => fs.rmSync(root, { force: true, recursive: true }))
+  t.mock.method(os, 'homedir', () => root)
+  const support = path.join(root, 'Library', 'Application Support')
+  const previous = path.join(support, 'batya-cloud-test', projectId)
+  fs.mkdirSync(previous, { recursive: true })
+  assert.equal(cloudDir(projectId), previous)
+  assert.equal(cloudDir('other-test'), path.join(support, 'klodik-cloud-test', 'other-test'))
+  assert.equal(supportDir('admin-local'), path.join(support, 'klodik-admin-local'))
+  fs.mkdirSync(path.join(support, 'batya-admin-local'))
+  assert.equal(supportDir('admin-local'), path.join(support, 'batya-admin-local'))
+})
 
 test('a project cannot accidentally switch between emulator and cloud clients', () => {
   assert.throws(() => createEmulatorClient(web), /demo/)
@@ -24,7 +38,7 @@ test('a project cannot accidentally switch between emulator and cloud clients', 
 })
 
 test('only private Mac test profiles for the selected project and role are accepted', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-cloud-config-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-cloud-config-'))
   t.after(() => fs.rmSync(root, { force: true, recursive: true }))
   t.mock.method(os, 'homedir', () => root)
   assert.throws(() => cloudDir('../wrong'))

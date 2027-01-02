@@ -4,7 +4,7 @@ using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace Batya.Windows;
+namespace Klodik.Windows;
 
 public static class Client
 {
@@ -33,7 +33,7 @@ public static class Client
         if (manager == IntPtr.Zero) throw new UnauthorizedAccessException();
         try
         {
-            var service = OpenService(manager, "Batya", 0x0004);
+            var service = OpenService(manager, "Klodik", 0x0004);
             if (service == IntPtr.Zero) throw new UnauthorizedAccessException();
             try
             {
@@ -49,7 +49,7 @@ public static class Client
         using var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false, true));
         var line = await Policy.ReadLine(stdin, timeout.Token);
         _ = Policy.Parse(line);
-        using var pipe = new NamedPipeClientStream(".", BatyaService.PipeName, PipeAccessRights.ReadWrite, PipeOptions.Asynchronous, TokenImpersonationLevel.Impersonation, HandleInheritability.None);
+        using var pipe = new NamedPipeClientStream(".", KlodikService.PipeName, PipeAccessRights.ReadWrite, PipeOptions.Asynchronous, TokenImpersonationLevel.Impersonation, HandleInheritability.None);
         await pipe.ConnectAsync(5000, timeout.Token);
         VerifyServer(pipe);
         using var writer = new StreamWriter(pipe, new UTF8Encoding(false), 65536, true) { AutoFlush = true };

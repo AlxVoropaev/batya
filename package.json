@@ -1,6 +1,6 @@
 {
-  "name": "batya",
-  "productName": "Батя",
+  "name": "klodik",
+  "productName": "Клодик",
   "version": "0.1.5",
   "private": true,
   "description": "Помощник с домашними заданиями",
@@ -26,11 +26,11 @@
     "playwright": "1.66.1"
   },
   "build": {
-    "appId": "app.batya.homework",
+    "appId": "app.klodik.homework",
     "files": [
       "app/**/*"
     ],
-    "artifactName": "Batya-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Klodik-${version}-${os}-${arch}.${ext}",
     "mac": {
       "extraResources": [{ "from": "build/generated/lid-angle", "to": "lid-angle" }],
       "target": ["dmg", "zip"],
@@ -42,19 +42,20 @@
       "category": "public.app-category.education"
     },
     "dmg": {
-      "title": "Batya ${version} ${arch}"
+      "title": "Klodik ${version} ${arch}"
     },
     "win": {
       "target": "nsis",
-      "executableName": "Batya"
+      "executableName": "Klodik"
     },
     "publish": {
       "provider": "github",
       "owner": "AlxVoropaev",
-      "repo": "batya",
+      "repo": "klodik",
       "releaseType": "release"
     },
     "nsis": {
+      "guid": "21f33ba2-0b46-5588-93da-cd63e1044d3c",
       "oneClick": true,
       "perMachine": false
     }
@@ -64,5 +65,5 @@
     "electron-updater": "6.8.11",
     "katex": "0.19.8"
   },
-  "repository": "github:AlxVoropaev/batya"
+  "repository": "github:AlxVoropaev/klodik"
 }

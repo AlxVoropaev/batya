@@ -4,10 +4,10 @@ const { publishStoredScreenTime } = require('./screen-time.cjs')
 
 // Cloud is only selected by an explicit, independently loaded test identity.
 function connectDemo(store, { onError = () => {}, cloud } = {}) {
-  if (process.env.BATYA_PLAN_DEMO !== '1' || process.env.BATYA_PLAN_SYNC !== '1') {
+  if (process.env.KLODIK_PLAN_DEMO !== '1' || process.env.KLODIK_PLAN_SYNC !== '1') {
     throw new Error('Local demo flags are required')
   }
-  if (cloud && (cloud.role !== 'service' || cloud.projectId !== process.env.BATYA_CLOUD_PROJECT)) {
+  if (cloud && (cloud.role !== 'service' || cloud.projectId !== process.env.KLODIK_CLOUD_PROJECT)) {
     throw Error('Wrong cloud test role or project')
   }
   const { childId, deviceId, email, password } = cloud || {

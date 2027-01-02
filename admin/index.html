@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Батя · Админка</title>
+  <title>Клодик · Админка</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="ui.js"></script>
 </head>
 <body>
   <header>
-    <div class="brand"><span aria-hidden="true">Б</span><div><strong>Батя</strong><small>Админка</small></div></div>
+    <div class="brand"><span aria-hidden="true">К</span><div><strong>Клодик</strong><small>Админка</small></div></div>
     <span class="environment">Локальная проверка</span>
     <button id="signOut" hidden>Выйти</button>
   </header>
@@ -18,7 +18,7 @@
     <div id="notice" role="status" aria-live="polite" hidden></div>
     <section id="login" class="login card">
       <p class="eyebrow">План и результаты</p>
-      <h1>Задания от тебя.<br>Прогресс — от Бати.</h1>
+      <h1>Задания от тебя.<br>Прогресс — от Клодика.</h1>
       <p class="description">Отправь задание сейчас. На ноутбуке оно появится при следующем подключении.</p>
       <form id="loginForm">
         <div class="fields two">
@@ -55,7 +55,7 @@
       <label>Название<input id="title" required maxlength="160" placeholder="Прочитать рассказ"></label>
       <label><span id="textLabel">Что сделать</span><textarea id="text" required maxlength="8000" rows="6" placeholder="Коротко напиши условие и что нужно сделать."></textarea></label>
       <div id="readingQuestions" hidden>
-        <p class="description">Добавь два разных вопроса по тексту. Батя задаст их после пересказа.</p>
+        <p class="description">Добавь два разных вопроса по тексту. Клодик задаст их после пересказа.</p>
         <label>Первый вопрос<input id="questionOne" maxlength="500"></label>
         <label>Второй вопрос<input id="questionTwo" maxlength="500"></label>
       </div>

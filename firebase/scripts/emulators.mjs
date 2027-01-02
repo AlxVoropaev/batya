@@ -23,7 +23,7 @@ if (javaHome) {
 mkdirSync(env.XDG_CONFIG_HOME, { recursive: true })
 mkdirSync(env.FIREBASE_EMULATORS_PATH, { recursive: true })
 const cli = join(root, 'node_modules', 'firebase-tools', 'lib', 'bin', 'firebase.js')
-const args = [cli, `emulators:${command}`, '--project', 'demo-batya-local',
+const args = [cli, `emulators:${command}`, '--project', 'demo-klodik-local',
   '--only', 'auth,firestore', '--config', join(root, 'firebase.json')]
 if (command === 'exec') {
   const steps = ['node --test --test-concurrency=1 test/*.test.mjs']

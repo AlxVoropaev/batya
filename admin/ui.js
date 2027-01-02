@@ -112,7 +112,7 @@ function render(next) {
 }
 async function action(method, input) {
   try {
-    const response = await window.batyaAdmin[method](input)
+    const response = await window.klodikAdmin[method](input)
     if (response.state) render(response.state)
     return response.ok
   } catch {
@@ -180,8 +180,8 @@ $('#revoke').onclick = async () => {
 $('#confirmCancel').onclick = async () => {
   if (await action('cancel', cancelling)) $('#cancelDialog').close()
 }
-window.batyaAdmin.onState(render)
-window.batyaAdmin.snapshot().then(initial => {
+window.klodikAdmin.onState(render)
+window.klodikAdmin.snapshot().then(initial => {
   if (initial.cloudProject) {
     $('header .environment').textContent = 'Firebase · ' + initial.cloudProject
     $('#loginForm .fields').hidden = true
@@ -198,5 +198,5 @@ window.batyaAdmin.snapshot().then(initial => {
   $('#notice').textContent = 'Не удалось открыть локальную админку.'
 })
 setInterval(() => {
-  if (state.signedIn) window.batyaAdmin.snapshot().then(next => renderScreen(next.screen)).catch(() => {})
+  if (state.signedIn) window.klodikAdmin.snapshot().then(next => renderScreen(next.screen)).catch(() => {})
 }, 60000)

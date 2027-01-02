@@ -5,7 +5,7 @@ const path = require('node:path')
 
 function parse(input) {
   try {
-    return JSON.parse(execFileSync(process.env.BATYA_HTML_PYTHON || 'python3', ['-I', '-B', path.join(__dirname, 'parse-html.py')], { input, encoding: 'utf8', maxBuffer: 8_000_000, timeout: 5000 }))
+    return JSON.parse(execFileSync(process.env.KLODIK_HTML_PYTHON || 'python3', ['-I', '-B', path.join(__dirname, 'parse-html.py')], { input, encoding: 'utf8', maxBuffer: 8_000_000, timeout: 5000 }))
   } catch {
     throw Error('Для HTML нужен Python 3 и корректная локальная страница. Можно вставить таблицу в TSV.')
   }

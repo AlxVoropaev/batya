@@ -5,11 +5,11 @@ const path = require('node:path')
 const { _electron } = require('playwright')
 
 async function testDesktop() {
-  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'batya-test-'))
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'klodik-test-'))
   let app
   const errors = []
   async function launch(key) {
-    const executablePath = process.env.BATYA_EXECUTABLE
+    const executablePath = process.env.KLODIK_EXECUTABLE
     app = await _electron.launch({
       executablePath,
       args: ['--use-fake-device-for-media-stream', '--user-data-dir=' + profile, ...(executablePath ? [] : ['.'])],
@@ -35,6 +35,10 @@ async function testDesktop() {
     page.setDefaultTimeout(5000)
     page.on('pageerror', err => errors.push(err.message))
     await page.waitForSelector('#subject svg')
+    assert.equal(await page.title(), 'Клодик')
+    assert.equal(await page.locator('.brand').innerText(), 'Клодик')
+    const data = await app.evaluate(({ app }) => app.getPath('userData'))
+    assert.equal(await fs.realpath(data), await fs.realpath(profile))
     return page
   }
   try {
@@ -89,6 +93,18 @@ async function testDesktop() {
     await page.waitForSelector('#recent p')
     await page.reload()
     await page.waitForSelector('#recent p')
+    // Simulate a chat from the previous release in this disposable profile.
+    await page.evaluate(() => new Promise((resolve, reject) => {
+      const request = indexedDB.open('batya', 1)
+      request.onupgradeneeded = () => {
+        const chats = request.result.createObjectStore('chats', { keyPath: 'id' })
+        chats.add({ id: 'legacy', title: 'Площадь квадрата', subject: '', messages: [], time: 1 })
+      }
+      request.onsuccess = () => { request.result.close(); resolve() }
+      request.onerror = () => reject(request.error)
+    }))
+    await page.reload()
+    await page.locator('#recent').getByText('Площадь квадрата').waitFor()
     assert.deepEqual(errors, [])
     console.log('Desktop checks passed')
   } finally {

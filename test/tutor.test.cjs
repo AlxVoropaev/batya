@@ -16,9 +16,9 @@ test('default tutor uses GPT-6.2 Sol with medium effort for text and photos', ()
   assert.equal(requestBody(task, 'other-model').reasoning, undefined)
 })
 
-test('BATYA.md governs both casual chat and homework, independently of user content', () => {
-  const rules = fs.readFileSync(path.join(__dirname, '../app/BATYA.md'), 'utf8').trim()
-  assert.ok(rules)
+test('KLODIK.md governs both casual chat and homework, independently of user content', () => {
+  const rules = fs.readFileSync(path.join(__dirname, '../app/KLODIK.md'), 'utf8').trim()
+  assert.match(rules, /^Ты Клодик,/m)
   const messages = [{ role: 'user', text: 'Давай поболтаем про игры' }]
   const chat = requestBody({ subject: '', messages }, 'model')
   assert.equal(chat.instructions, rules)

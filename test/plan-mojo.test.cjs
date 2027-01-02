@@ -10,7 +10,7 @@ const fixture = require('../integrations/mojo/fixtures/week.json')
 const week = () => structuredClone(fixture)
 
 function local(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-mojo-test-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-mojo-test-'))
   const database = path.join(dir, 'plan.sqlite')
   const stateFile = path.join(dir, 'import.json')
   const store = openStore(database, { deviceId: 'demo-device', childId: 'demo-child' })

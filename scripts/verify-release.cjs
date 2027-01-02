@@ -10,7 +10,7 @@ const { version, build, productName } = require('../package.json')
 const adminOnly = process.argv.includes('--admin-only')
 const mac = (adminOnly ? process.platform : process.argv[2] || process.platform) === 'darwin'
 if (adminOnly && !mac) throw Error('Admin DMG verification requires macOS')
-const prefix = 'Batya-' + version
+const prefix = 'Klodik-' + version
 const expected = mac
   ? ['x64', 'arm64'].flatMap(arch => ['zip', 'dmg'].map(ext => prefix + '-mac-' + arch + '.' + ext))
   : [prefix + '-win-x64.exe']
@@ -22,9 +22,9 @@ function checkFeed(resources) {
 
 function checkDiskImage(arch, cpu, admin = false) {
   const product = admin ? require('../build/admin.cjs') : { appId: build.appId, productName }
-  const base = admin ? 'dist/admin/Batya-Admin-' + version : 'dist/' + prefix
+  const base = admin ? 'dist/admin/Klodik-Admin-' + version : 'dist/' + prefix
   const dmg = base + '-mac-' + arch + '.dmg'
-  const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'batya-dmg-'))
+  const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'klodik-dmg-'))
   let mounted = false
   try {
     execFileSync('hdiutil', ['attach', '-readonly', '-nobrowse', '-verify', '-mountpoint', mount, dmg])

@@ -25,7 +25,7 @@ async function demoTutor({ messages }, task) {
     : { text: 'Представь путь как две равные части. Как найти длину одной из них?', outcome: 'retry' }
 }
 function openDemo(dir, cloud) {
-  const online = process.env.BATYA_PLAN_SYNC === '1'
+  const online = process.env.KLODIK_PLAN_SYNC === '1'
   const store = openStore(path.join(dir, cloud ? 'cloud.sqlite' : online ? 'emulator.sqlite' : 'plan.sqlite'), {
     deviceId: cloud?.deviceId ?? (online ? 'demo-laptop' : 'demo-device'), childId: cloud?.childId ?? exercise.childId
   })

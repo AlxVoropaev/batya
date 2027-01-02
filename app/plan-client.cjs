@@ -25,10 +25,10 @@ function hostClient(executable) {
 }
 
 function connectPlan(app) {
-  if (!app.isPackaged && process.env.BATYA_PLAN_DEMO === '1') {
+  if (!app.isPackaged && process.env.KLODIK_PLAN_DEMO === '1') {
     // Keep demo data, keys and chat history separate from the user's profile.
-    const online = process.env.BATYA_PLAN_SYNC === '1'
-    const cloud = online && process.env.BATYA_CLOUD_PROJECT
+    const online = process.env.KLODIK_PLAN_SYNC === '1'
+    const cloud = online && process.env.KLODIK_CLOUD_PROJECT
       ? require('../sync/cloud.cjs').readIdentity('service') : undefined
     const name = cloud ? 'plan-cloud-' + cloud.projectId + '-' + cloud.familyId : online ? 'plan-sync-demo' : 'plan-demo'
     const dir = path.join(app.getPath('userData'), name)
@@ -39,9 +39,12 @@ function connectPlan(app) {
     return require('../service/demo.cjs').openDemo(data, cloud)
   }
   if (process.platform !== 'win32') return null
-  const executable = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Batya', 'host', 'Batya.Service.exe')
-  if (!fs.existsSync(executable)) return null
-  return { request: hostClient(executable), close() {} }
+  // The service is upgraded separately. Keep using the installed host until then.
+  for (const name of ['Klodik', 'Batya']) {
+    const executable = path.join(process.env.ProgramFiles || 'C:\\Program Files', name, 'host', name + '.Service.exe')
+    if (fs.existsSync(executable)) return { request: hostClient(executable), close() {} }
+  }
+  return null
 }
 
 module.exports = { connectPlan }

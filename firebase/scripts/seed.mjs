@@ -3,7 +3,7 @@ import { initializeApp, deleteApp } from 'firebase/app'
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'firebase/auth'
 import { getFirestore, connectFirestoreEmulator, doc, writeBatch, terminate } from 'firebase/firestore'
 
-export const demo = Object.freeze({ projectId: 'demo-batya-local', familyId: 'demo-family',
+export const demo = Object.freeze({ projectId: 'demo-klodik-local', familyId: 'demo-family',
   childId: 'demo-child', deviceId: 'demo-laptop', parentEmail: 'demo-parent@example.test',
   serviceEmail: 'demo-device@example.test', password: 'FamilyTest2027!' })
 
@@ -26,7 +26,7 @@ async function account(email) {
 
 export async function connectDemo(email, suffix = email) {
   guardLocal()
-  const app = initializeApp({ projectId: demo.projectId, apiKey: 'demo-key', authDomain: 'demo-batya-local.firebaseapp.com' }, `fixture-${suffix}`)
+  const app = initializeApp({ projectId: demo.projectId, apiKey: 'demo-key', authDomain: 'demo-klodik-local.firebaseapp.com' }, `fixture-${suffix}`)
   const auth = getAuth(app)
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   const db = getFirestore(app)

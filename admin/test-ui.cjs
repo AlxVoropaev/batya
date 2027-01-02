@@ -5,15 +5,17 @@ const path = require('node:path')
 const { _electron } = require('playwright')
 
 async function run() {
-  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'batya-admin-test-'))
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'klodik-admin-test-'))
   let app
   const errors = []
   async function launch() {
-    app = await _electron.launch({ args: [path.join(__dirname, 'test-main.cjs')], env: { ...process.env, BATYA_ADMIN_TEST_PROFILE: profile } })
+    app = await _electron.launch({ args: [path.join(__dirname, 'test-main.cjs')], env: { ...process.env, KLODIK_ADMIN_TEST_PROFILE: profile } })
     const page = await app.firstWindow()
     page.setDefaultTimeout(5000)
     page.on('pageerror', error => errors.push(error.message))
     await page.waitForSelector('#loginForm')
+    assert.equal(await page.title(), 'Клодик · Админка')
+    assert.equal(await page.locator('.brand strong').textContent(), 'Клодик')
     return page
   }
   async function login(page) {
@@ -101,9 +103,9 @@ async function run() {
     assert.equal(await page.inputValue('#kind'), 'reading')
     assert.equal(await page.inputValue('#questionOne'), 'Почему Миша отошёл?')
     assert.equal(await page.inputValue('#questionTwo'), 'Что он дал воробью?')
-    if (process.env.BATYA_ADMIN_SCREENSHOTS) {
-      await fs.mkdir(process.env.BATYA_ADMIN_SCREENSHOTS, { recursive: true })
-      await page.screenshot({ path: path.join(process.env.BATYA_ADMIN_SCREENSHOTS, 'reading-editor.png') })
+    if (process.env.KLODIK_ADMIN_SCREENSHOTS) {
+      await fs.mkdir(process.env.KLODIK_ADMIN_SCREENSHOTS, { recursive: true })
+      await page.screenshot({ path: path.join(process.env.KLODIK_ADMIN_SCREENSHOTS, 'reading-editor.png') })
     }
     await page.click('[data-close=editor]')
     const ordinary = await app.evaluate(({ app }) => app.adminFixture.backend.store.listAssignments().find(a => a.title === 'Половина пути'))
@@ -136,7 +138,7 @@ async function run() {
     await page.locator('#screenError').getByText('Не удалось обновить экранное время.', { exact: false }).waitFor()
     assert.equal(await page.locator('.assignment').count(), 4)
     await study.locator('.screen-today').getByText('0:00', { exact: true }).waitFor()
-    if (process.env.BATYA_ADMIN_SCREENSHOTS) await page.screenshot({ path: path.join(process.env.BATYA_ADMIN_SCREENSHOTS, 'assignments.png'), fullPage: true })
+    if (process.env.KLODIK_ADMIN_SCREENSHOTS) await page.screenshot({ path: path.join(process.env.KLODIK_ADMIN_SCREENSHOTS, 'assignments.png'), fullPage: true })
     await page.click('#signOut')
     await page.waitForSelector('#login:visible')
     assert.equal(await page.locator('.assignment').count(), 0)

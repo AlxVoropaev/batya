@@ -35,17 +35,17 @@ async function serve(input, output, dispatch) {
 }
 
 async function main(env) {
-  const dir = env.BATYA_DATA_DIR
-  const childId = identifier(env.BATYA_CHILD_ID)
-  const deviceId = identifier(env.BATYA_DEVICE_ID)
-  const dailyLimit = Number(env.BATYA_DAILY_REQUEST_LIMIT)
+  const dir = env.KLODIK_DATA_DIR
+  const childId = identifier(env.KLODIK_CHILD_ID)
+  const deviceId = identifier(env.KLODIK_DEVICE_ID)
+  const dailyLimit = Number(env.KLODIK_DAILY_REQUEST_LIMIT)
   if (!path.isAbsolute(dir) || !Number.isSafeInteger(dailyLimit) || dailyLimit < 1) throw Error('Config')
   const store = openStore(path.join(dir, 'plan.sqlite'), { deviceId, childId })
   try {
     let tutor, dictate
     try {
-      const key = fs.readFileSync(env.BATYA_OPENAI_KEY_FILE, 'utf8').trim()
-      tutor = serviceTutor({ key, model: env.BATYA_MODEL })
+      const key = fs.readFileSync(env.KLODIK_OPENAI_KEY_FILE, 'utf8').trim()
+      tutor = serviceTutor({ key, model: env.KLODIK_MODEL })
       dictate = (audio, signal) => transcribe(audio, key, signal, { fetch })
     } catch { /* The plan must remain readable without a key. */ }
     await serve(process.stdin, process.stdout, createEngine({ store, childId, tutor, dictate, dailyLimit }))

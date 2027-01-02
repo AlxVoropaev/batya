@@ -26,12 +26,12 @@ async function run() {
   const demo = cloud || (await import('../firebase/scripts/seed.mjs')).demo
   const { createEmulatorClient, createCloudClient } = require('../sync/client.cjs')
   console.log('Testing', project || 'local emulators')
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'batya-two-homes-'))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'klodik-two-homes-'))
   const title = exercise.title + ' ' + randomUUID().slice(0, 8)
   const story = 'Чтение у реки ' + randomUUID().slice(0, 8)
-  const artifacts = process.env.BATYA_UI_ARTIFACTS
+  const artifacts = process.env.KLODIK_UI_ARTIFACTS
   if (artifacts) await fs.mkdir(artifacts, { recursive: true })
-  const env = { ...process.env, OPENAI_API_KEY: '', BATYA_MOCK: '', BATYA_CLOUD_PROJECT: project || '' }
+  const env = { ...process.env, OPENAI_API_KEY: '', KLODIK_MOCK: '', KLODIK_CLOUD_PROJECT: project || '' }
   const errors = []
   const marker = 'private-answer-' + randomUUID()
   let logs = ''
@@ -48,7 +48,7 @@ async function run() {
   }
   async function parent() {
     const page = await launch([path.resolve('admin/emulator-test-main.cjs')], {
-      BATYA_ADMIN_TEST_PROFILE: path.join(root, 'admin')
+      KLODIK_ADMIN_TEST_PROFILE: path.join(root, 'admin')
     })
     if (cloud) {
       await page.getByText('Firebase · ' + project).waitFor()
@@ -80,7 +80,7 @@ async function run() {
     console.log('Both assignments sent. Closing admin.')
     await app.close()
 
-    const child = await launch(['--user-data-dir=' + root, '.'], { BATYA_PLAN_DEMO: '1', BATYA_PLAN_SYNC: '1' })
+    const child = await launch(['--user-data-dir=' + root, '.'], { KLODIK_PLAN_DEMO: '1', KLODIK_PLAN_SYNC: '1' })
     await child.click('#planButton')
     const row = child.locator('#planList button').filter({ hasText: title })
     await until(async () => {

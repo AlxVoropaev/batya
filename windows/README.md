@@ -1,8 +1,8 @@
 # Служба Windows
 
-Прототип хоста запускает `service/worker.cjs` под виртуальной служебной учёткой `NT SERVICE\Batya`. Electron обращается к нему через `%ProgramFiles%\Batya\host\Batya.Service.exe --client`. Каждый запуск клиента принимает одну строку JSON из stdin и возвращает одну строку JSON в stdout.
+Прототип хоста запускает `service/worker.cjs` под виртуальной служебной учёткой `NT SERVICE\Klodik`. Electron обращается к нему через `%ProgramFiles%\Klodik\host\Klodik.Service.exe --client`. Каждый запуск клиента принимает одну строку JSON из stdin и возвращает одну строку JSON в stdout.
 
-Служба получает SID подключившегося пользователя через Windows impersonation. Клиент сверяет PID сервера канала с PID запущенной службы Batya через Service Control Manager. Проверка выполняется до передачи запроса. Канал `Batya.v1` разрешён только перечисленным стандартным пользователям и службе. Подключения с сетевым SID запрещены. Клиентам не выдаётся право создавать экземпляры канала.
+Служба получает SID подключившегося пользователя через Windows impersonation. Клиент сверяет PID сервера канала с PID запущенной службы Klodik через Service Control Manager. Проверка выполняется до передачи запроса. Канал `Klodik.v1` разрешён только перечисленным стандартным пользователям и службе. Подключения с сетевым SID запрещены. Клиентам не выдаётся право создавать экземпляры канала.
 
 ## Проверка ноутбука
 
@@ -13,13 +13,13 @@
 Нужен .NET SDK 10. Из корня проекта выполните команды.
 
 ```powershell
-$env:BATYA_TEST_NODE = (Get-Command node.exe).Source
+$env:KLODIK_TEST_NODE = (Get-Command node.exe).Source
 dotnet run --project windows/test/Policy.Tests.csproj
-dotnet build windows/host/Batya.Service.csproj -c Release
-dotnet publish windows/host/Batya.Service.csproj -c Release -r win-x64 --self-contained true -o windows/publish/host
+dotnet build windows/host/Klodik.Service.csproj -c Release
+dotnet publish windows/host/Klodik.Service.csproj -c Release -r win-x64 --self-contained true -o windows/publish/host
 ```
 
-Скрипт `build-bundle.cjs` собирает локальный пакет из готовой публикации хоста и переданного взрослым Windows x64 `node.exe`. Бинарники не скачиваются. В пакете находятся текущий worker и его транзитивные зависимости, включая `app/tutor.cjs`, `app/subjects.mjs` и `app/BATYA.md`. Конфигурация семьи и ключи в пакет не включаются.
+Скрипт `build-bundle.cjs` собирает локальный пакет из готовой публикации хоста и переданного взрослым Windows x64 `node.exe`. Бинарники не скачиваются. В пакете находятся текущий worker и его транзитивные зависимости, включая `app/tutor.cjs`, `app/subjects.mjs` и `app/KLODIK.md`. Конфигурация семьи и ключи в пакет не включаются.
 
 ```powershell
 node --test windows/test/bundle.test.cjs
@@ -38,7 +38,7 @@ node windows/build-bundle.cjs --node-exe "C:\Tools\node-win-x64\node.exe" --host
 
 Host передаёт worker строку с теми же полями и добавляет доверенные `callerSid` и `childId`. Worker возвращает `{id, callerSid, result}` либо `{id, callerSid, error}`. `callerSid` нужен для корреляции одновременных запросов разных пользователей. Host удаляет его из ответа клиенту. Child ID берётся из настроек службы. Содержимое `payload` дополнительно проверяет worker. Клиент не может передать SID, child ID, команду оболочки или путь к исполняемому файлу.
 
-Host задаёт worker переменные `BATYA_DATA_DIR`, `BATYA_DEVICE_ID`, `BATYA_CHILD_ID`, `BATYA_OPENAI_KEY_FILE`, `BATYA_DAILY_REQUEST_LIMIT` и при наличии `BATYA_MODEL`. Файл ключа содержит только ключ OpenAI. Папка данных и ключ доступны службе и взрослому. Детские профили не получают этот файл. Для запуска моста вызывающим SID выдаётся право прохода к каталогу программы и чтения и выполнения файлов в подкаталоге `host`.
+Host задаёт worker переменные `KLODIK_DATA_DIR`, `KLODIK_DEVICE_ID`, `KLODIK_CHILD_ID`, `KLODIK_OPENAI_KEY_FILE`, `KLODIK_DAILY_REQUEST_LIMIT` и при наличии `KLODIK_MODEL`. Файл ключа содержит только ключ OpenAI. Папка данных и ключ доступны службе и взрослому. Детские профили не получают этот файл. Для запуска моста вызывающим SID выдаётся право прохода к каталогу программы и чтения и выполнения файлов в подкаталоге `host`.
 
 ## Установка на Windows
 

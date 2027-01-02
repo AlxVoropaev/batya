@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
-namespace Batya.Windows;
+namespace Klodik.Windows;
 
 public sealed class Worker : IDisposable
 {
@@ -16,13 +16,13 @@ public sealed class Worker : IDisposable
         var info = new ProcessStartInfo(cfg.NodePath) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(cfg.WorkerPath)!, StandardInputEncoding = new UTF8Encoding(false) };
         info.StandardOutputEncoding = new UTF8Encoding(false, true);
         info.ArgumentList.Add(cfg.WorkerPath);
-        foreach (var key in info.Environment.Keys.Where(k => k.StartsWith("OPENAI", StringComparison.OrdinalIgnoreCase) || k.StartsWith("BATYA", StringComparison.OrdinalIgnoreCase)).ToArray()) info.Environment.Remove(key);
-        info.Environment["BATYA_DATA_DIR"] = cfg.DataDir;
-        info.Environment["BATYA_DEVICE_ID"] = cfg.DeviceId;
-        info.Environment["BATYA_CHILD_ID"] = cfg.ChildId;
-        info.Environment["BATYA_OPENAI_KEY_FILE"] = cfg.OpenAIKeyFile;
-        info.Environment["BATYA_DAILY_REQUEST_LIMIT"] = cfg.DailyRequestLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        if (cfg.Model is not null) info.Environment["BATYA_MODEL"] = cfg.Model;
+        foreach (var key in info.Environment.Keys.Where(k => k.StartsWith("OPENAI", StringComparison.OrdinalIgnoreCase) || k.StartsWith("KLODIK", StringComparison.OrdinalIgnoreCase)).ToArray()) info.Environment.Remove(key);
+        info.Environment["KLODIK_DATA_DIR"] = cfg.DataDir;
+        info.Environment["KLODIK_DEVICE_ID"] = cfg.DeviceId;
+        info.Environment["KLODIK_CHILD_ID"] = cfg.ChildId;
+        info.Environment["KLODIK_OPENAI_KEY_FILE"] = cfg.OpenAIKeyFile;
+        info.Environment["KLODIK_DAILY_REQUEST_LIMIT"] = cfg.DailyRequestLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (cfg.Model is not null) info.Environment["KLODIK_MODEL"] = cfg.Model;
         process = Process.Start(info) ?? throw new InvalidOperationException();
         process.ErrorDataReceived += (_, _) => { }; // Never forward model content or secrets to the Windows event log.
         process.BeginErrorReadLine();

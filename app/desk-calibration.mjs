@@ -154,7 +154,7 @@ export function setupCalibration(get, apply, current) {
     load()
   }
 
-  window.batya.onLid(value => {
+  window.klodik.onLid(value => {
     if (!watching || !validAngle(value)) return
     get('lidAngle').textContent = value === null ? 'Без датчика' : 'Крышка ' + value + '°'
     if (!pending && angle === value) return
@@ -179,7 +179,7 @@ export function setupCalibration(get, apply, current) {
         load()
       }
     }
-    window.batya.watchLid(enabled)
+    window.klodik.watchLid(enabled)
   }
 
   function manual() {
